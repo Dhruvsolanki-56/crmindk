@@ -126,6 +126,8 @@ const sbScroller = (from, axis) => {
   }
   const d = document.scrollingElement; return d && (axis === "v" ? d.scrollHeight > innerHeight + 1 : d.scrollWidth > innerWidth + 1) && !$("#app .window, #app .stage") ? d : null;
 };
+/* a light thumb only where the surface behind it is dark */
+const sbOnDark = el => { for (let e = el; e; e = e.parentElement) { const m = getComputedStyle(e).backgroundColor.match(/rgba?\(([^)]+)\)/); if (m) { const [r, g, b, a = 1] = m[1].split(",").map(Number); if (a > .5) return (0.299 * r + 0.587 * g + 0.114 * b) < 110; } } return false; };
 const sbRect = e => e === document.scrollingElement ? { left: 0, top: 0, right: innerWidth, bottom: innerHeight, width: innerWidth, height: innerHeight } : e.getBoundingClientRect();
 function sbPaint() {
   const { v, h } = SB;
@@ -136,7 +138,7 @@ function sbPaint() {
     const len = Math.max(36, Math.round(room * vis / all)), at = Math.round(6 + (room - len) * (pos / (all - vis)));
     if (axis === "v") Object.assign(bar.style, { height: len + "px", left: Math.min(innerWidth - 8, r.right - 8) + "px", top: Math.max(0, r.top) + at + "px", width: "" });
     else Object.assign(bar.style, { width: len + "px", top: Math.min(innerHeight - 8, r.bottom - 8) + "px", left: Math.max(0, r.left) + at + "px", height: "" });
-    bar.classList.add("on"); bar.classList.toggle("dark", !!e.closest(".side, .stage-info, .si-a, .cu-m"));
+    bar.classList.add("on"); bar.classList.toggle("dark", sbOnDark(e));
   }
   void v; void h;
 }
