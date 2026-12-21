@@ -1,0 +1,99 @@
+/* Alignment layer, loaded last: one inset per card, figures on the right, equal tracks, even gaps */
+
+/* ---------- one left edge: titles, tables, lists and footers all start 20px in ---------- */
+@media (min-width:641px){
+  .tw{padding:0 8px 8px}.card>.tw:first-child{padding-top:8px}
+  .tw th,.tw td,.record .g-2 .tw td,.record .g-2 .tw th{padding-left:12px;padding-right:12px}
+  .rp article .tw,.an-d .tw{padding:0;margin:0 -12px}.ib-d .evidence .tw{padding:0;margin:0 -12px}
+  .count{padding:2px 20px 16px}
+  .gt{padding:0 8px}.gt-h,.gt-r{padding:0 12px}.gt-r+.gt-r::before{left:12px;right:12px}
+  .board-c .card-h{padding:14px 20px 12px}
+  .duty-g{padding:0 20px 20px}.road-n{padding:22px 20px}.doneL{padding:6px 20px}.day>.card{padding:8px 20px 10px}
+  .ord article{padding-left:20px;padding-right:20px}.mv{padding:6px 20px}
+  .hist>div{padding:0 10px 12px}.prf-r{padding-left:20px;padding-right:20px}.vn .card{padding:20px}.cal-m>header{padding:20px 20px 10px}.cal-k{padding:0 8px 16px}
+  .age{padding:22px 20px 12px}.it-l{padding:8px}.it-l button{padding:13px 12px}.it-l>p{padding:10px 12px 6px}.cus .cu{padding:22px 20px}.pline{padding:22px 20px 24px}.line-x{margin:22px -20px -24px;padding:4px 20px 24px}
+  .cmp{padding:8px 8px 14px}.cmp textarea{padding:12px 12px 8px}.cmp footer{padding:0 12px}.cmp-k button{padding:8px 12px}
+  .hist h4{margin:8px 0 0}.hist h4:first-child{margin-top:0;padding-top:4px}.figs{padding:20px 0}.works a{padding:16px 20px}.nx{padding:20px}
+  .id{padding:22px 8px 6px}.pj{padding:24px 20px}.pipe li:last-child{padding-right:0}.cal-w span{padding:8px 15px}
+  .pr{padding:22px 20px}.prl>button{padding:10px 12px}.wkg{padding:20px 20px 18px}.wkg-s{margin:0 -20px;padding:0 20px}
+  .band>div{padding:22px 20px}.day-g h3{padding-top:6px}.sec{margin-left:0}.fk>header{padding-left:0;padding-right:0}
+}
+.is-office .bar-top{padding-right:calc(28px + var(--sbw,0px))}
+@media (max-width:860px){.is-office .bar-top{padding:0 calc(12px + var(--sbw,0px)) 0 12px}}
+
+/* ---------- figures ---------- */
+@media (min-width:641px){.tw .rt{text-align:right;font-variant-numeric:tabular-nums}}
+.tw .sw,.tw .ok-t{display:block}dd>.link{color:var(--ink);font-size:inherit}dd>.link:hover{color:var(--navy)}.tip{padding:0}.tw .rt .btn{margin-left:auto}
+.count.more{display:flex!important;align-items:center;gap:14px}.count .link{color:var(--navy);font-weight:500}
+.hbars>div{grid-template-columns:130px minmax(0,1fr) 72px}.hbars b{min-width:0}
+.folk strong{min-width:26px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- logbook tables ---------- */
+.lt td small{white-space:nowrap}.lt td .oor{margin-right:-7px}
+.lt th{height:auto;padding-top:9px;padding-bottom:9px;min-width:0}.lt th small{line-height:1.3}
+
+/* ---------- roadmap, orders, duty line, planner ---------- */
+.road-t>u{bottom:auto;height:74px}
+@media (min-width:1181px){.ord article{grid-template-columns:minmax(0,1.2fr) 100px minmax(0,1.5fr) 184px;gap:22px}}
+.duty-r s{display:none}.duty-h b::after{content:"";position:absolute;left:50%;bottom:-7px;width:2px;height:7px;margin-left:-1px;background:var(--ink)}
+.plan-r .end span{left:11px;right:auto}.plan-r .after span{left:calc(100% + 8px);color:var(--ink-2)}.plan-r .before span{left:auto;right:calc(100% + 8px);color:var(--ink-2)}
+
+/* ---------- home ---------- */
+.plt .range{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}.plt .range i{grid-column:1/-1;grid-row:2}.plt .ranges{gap:10px}.plt .range>span{white-space:nowrap}
+.board-c .seg em{color:var(--ink-3)}
+
+/* ---------- plant page ---------- */
+.trn .tr-g{max-height:none}.card-h .btn.ghost{background:var(--bg)}.card-h .btn.ghost:hover{background:#e9ece8}
+
+/* ---------- project page, access ---------- */
+.stack{gap:4px}.stack .ava{margin-left:0;box-shadow:none}
+.acc-d>.chips,.acc-d.card>.chips:not(.pad){padding:0}
+
+/* ---------- analytics ---------- */
+.an-top{min-height:38px}.rp article>.an-c{align-self:flex-start;width:max-content;display:flex}
+.fl{grid-template-columns:repeat(2,minmax(0,1fr))}.fl>section:first-child{grid-column:1/-1}
+.fl>section>em{font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--ink-3);margin:0 6px 8px}
+.fl-n small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){.fl{grid-template-columns:minmax(0,1fr)}.fl>section>div{flex-wrap:nowrap}.fl-n{flex:1 1 0}.fl>section:first-child .fl-n{flex:none;width:100%}}
+
+/* ---------- drawer ---------- */
+.dr-body>.row.wrap{margin-top:16px}.dr-body>.row.wrap+.muted{margin-top:12px}
+
+/* ---------- line breaks ---------- */
+.si-b p,.si-a p,h1+p,h2+p,.page-h p,.stage-info p,.empty p{text-wrap:balance}.card h3,.tw td{text-wrap:pretty}
+
+/* ---------- phone app ---------- */
+.phone .view{scrollbar-width:none;scrollbar-gutter:auto}
+.op-tile{align-content:start}.op-tile>.ic{margin-bottom:16px}
+
+/* ---------- customer portal ---------- */
+.t-grid:not(:has(>.shot)){grid-template-columns:minmax(0,1fr)}
+.cp-top{padding-left:max(16px,calc((100% - var(--sbw,0px) - 1100px)/2));padding-right:max(calc(16px + var(--sbw,0px)),calc((100% - var(--sbw,0px) - 1100px)/2 + var(--sbw,0px)))}
+@media (max-width:860px){.cp-top{padding-inline:12px calc(12px + var(--sbw,0px))}.cp-wrap{padding-inline:12px}.cp .view{padding-inline:0}}
+.rp article .rp-2 .hbars>div{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.rp article .rp-2 .hbars .track{grid-column:1/-1;grid-row:2}
+@media (min-width:861px){.t-grid>.shot{height:auto;min-height:0;max-height:none;aspect-ratio:3/2}}
+.ticket .btn.danger{margin-left:-12px}
+
+/* ---------- the same 20px on phones ---------- */
+.hist h4{margin:8px 0 0}.hist h4:first-child{margin-top:0;padding-top:4px}
+@media (max-width:640px){
+  .card-h,.hello~div .card-h{padding:14px 20px 4px}.board-c .card-h{padding:12px}.board-c .gt{padding:0 8px}
+  .tw{padding:0 4px 6px}.card .tw tr{padding:12px 16px}.rp article .tw tr,.ib-d .evidence .tw tr,.an-d .tw tr{padding:12px 0}.count{padding:2px 20px 14px}
+  .hist>div{padding:0 10px 10px}.hist>div>div,.hist>div>button{gap:2px 13px}
+  .cmp{padding:8px 8px 12px}.cmp-k{flex-wrap:nowrap}.cmp-k button{flex:1;justify-content:center;padding:8px 4px}.cmp-k .ic{display:none}
+  .rp-h{display:grid;gap:2px}.rp-h h4{margin-bottom:0}.rp article>h2{margin-top:14px}
+  .band>div{padding:18px 20px}.duty-g{padding:0 20px 18px}.day>.card,.doneL,.mv{padding-left:20px;padding-right:20px}.plan-s{padding:0 20px 16px}
+  .card>.ord article{padding-left:20px;padding-right:20px}.prf-r,.pr,.wkg,.pj,.pline,.age,.cus .cu,.cus.no-m .cu{padding-left:20px;padding-right:20px}.wkg-s{margin:0 -20px;padding:0 20px}
+  .lead,.blk,.blk-l,.mrow,.mkey{padding-left:20px;padding-right:20px}.figs>div{padding:0 20px}.road-h>div,.road-t{margin:0 20px}.road-n{padding:18px 20px 0}.cal-m>header{padding:16px 20px 8px}
+  .docs,.mil>div,.rs-x{padding-left:20px;padding-right:20px}.trn>div{padding:6px 20px 20px}.vn .card{padding:20px}
+  .t-grid>.shot{height:auto;max-height:none}.id{padding:20px 8px 6px}
+}
+.phone .issue{padding:16px}.phone .issue>.shot{margin:4px 0;width:100%;height:auto;max-height:none;border-radius:14px;padding:0}
+.op-h{margin-left:0}.cu-r .card>strong{margin-top:auto}
+
+/* ---------- small laptops and tablets: no column hidden behind a scroll ---------- */
+@media (min-width:641px) and (max-width:1380px){.ib-d .lt :is(th,td):not(:first-child){padding-left:7px;padding-right:7px}}
+@media (min-width:641px) and (max-width:1100px){.tw :is(th,td):not(:first-child){padding-left:7px;padding-right:7px}.tw :is(th,td):last-child{padding-right:12px}
+  .ib{grid-template-columns:minmax(0,1fr)}.ib>.ib-d{display:none}.ib.one>.ib-d{display:flex}.ib.one>.ib-l{display:none}.ib-d>.back{display:flex}
+  .rp{grid-template-columns:minmax(0,1fr)}.rp>aside{position:static}.rp nav{display:flex;overflow-x:auto;scrollbar-width:none}.rp nav small{display:none}.rp nav button{flex:none;background:#ebeeea}.rp nav .on{background:#fff}
+}
