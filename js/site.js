@@ -1,47 +1,9 @@
-/* Site app for operators: one job at a time, big buttons, pictures, three languages, larger text on request. Loaded last. */
-Object.assign(TR.gu, {
-  "Daily checks": "રોજની તપાસ", "Fill readings": "રીડિંગ ભરો", "Done": "પૂરું", "Do this now": "હવે આ કરો", "Next": "આગળ", "Back": "પાછળ", "steps done": "પગલાં પૂરાં",
-  "Something wrong?": "કંઈ ખોટું છે?", "Need material?": "સામાન જોઈએ?", "My work": "મારું કામ", "Start work": "કામ શરૂ કરો", "Work done": "કામ પૂરું", "Can't do it": "થઈ શકે એમ નથી",
-  "Send": "મોકલો", "Take photo": "ફોટો પાડો", "Use sample photo": "નમૂનાનો ફોટો", "Photo added": "ફોટો ઉમેર્યો", "Add a note (optional)": "નોંધ લખો (જરૂરી નથી)", "Normal": "સામાન્ય",
-  "Too high": "વધારે છે", "Too low": "ઓછું છે", "Check the meter again": "મીટર ફરી જુઓ", "Yes, it is correct": "હા, બરાબર છે", "Last shift": "છેલ્લી શિફ્ટ", "Same as last": "છેલ્લા જેવું જ",
-  "Equipment": "મશીન", "OK": "બરાબર", "Needs attention": "ધ્યાન આપો", "Not running": "બંધ છે", "Check and send": "જોઈને મોકલો", "Send readings": "રીડિંગ મોકલો",
-  "Note from last shift": "છેલ્લી શિફ્ટની નોંધ", "All normal": "બધું બરાબર", "Yes": "હા", "No": "ના", "What is wrong?": "શું ખોટું છે?", "Pump not working": "પંપ ચાલતો નથી",
-  "Leakage": "લીકેજ", "Water looks bad": "પાણી ખરાબ લાગે છે", "Electrical trip": "વીજળી ટ્રિપ", "Chemical finished": "કેમિકલ પૂરું", "Other": "બીજું",
-  "How long was the plant stopped?": "પ્લાન્ટ કેટલો સમય બંધ રહ્યો?", "Not stopped": "બંધ નથી રહ્યો", "Under 1 hour": "1 કલાકથી ઓછો", "1 to 4 hours": "1 થી 4 કલાક", "More than 4 hours": "4 કલાકથી વધુ",
-  "I fixed it": "મેં ઠીક કર્યું", "Send request": "માંગણી મોકલો", "Nothing to do now": "હમણાં કોઈ કામ નથી", "readings": "રીડિંગ", "Reading": "રીડિંગ", "of": "માંથી", "Before you leave": "જતાં પહેલાં",
-  "Shift complete": "શિફ્ટ પૂરી", "Thank you. See you next shift.": "આભાર. આવતી શિફ્ટમાં મળીએ.", "Enter the reading": "રીડિંગ લખો", "This can't be right": "આ બરાબર ન હોઈ શકે",
-  "Tap a picture": "ચિત્ર પર દબાવો", "Choose what you need": "જે જોઈએ તે પસંદ કરો", "Waiting for supervisor": "સુપરવાઇઝરની રાહ", "Start again": "ફરી શરૂ કરો", "Resume": "ફરી શરૂ કરો",
-  "No material": "સામાન નથી", "No power": "વીજળી નથી", "Need help": "મદદ જોઈએ", "Why?": "કેમ?", "Edit": "બદલો", "All checked": "બધું તપાસ્યું", "Back to my shift": "મારી શિફ્ટ પર પાછા",
-  "Chemical low": "કેમિકલ ઓછું", "Pump noisy": "પંપમાં અવાજ", "Filter choked": "ફિલ્ટર જામ", "Leak seen": "લીક દેખાયું", "Foam": "ફીણ", "Colour changed": "રંગ બદલાયો", "Bad smell": "ખરાબ વાસ",
-  "Open issues": "બાકી સમસ્યા", "Listen": "સાંભળો", "Bigger text": "મોટા અક્ષર",
-  "To do": "કરવાનું", "In progress": "ચાલુ", "In review": "તપાસમાં", "Blocked": "અટક્યું", "Returned": "પાછું આવ્યું", "Requested": "માંગ્યું", "Approved": "મંજૂર", "Issued": "મોકલ્યું", "PO raised": "ઓર્ડર આપ્યો", "Rejected": "નામંજૂર",
-  "Pumps running, no unusual noise": "પંપ ચાલે છે, અજુગતો અવાજ નથી", "No leaks around pipes and valves": "પાઇપ અને વાલ્વમાં લીક નથી", "Chemical tanks filled": "કેમિકલ ટાંકી ભરેલી છે", "Panel lights normal": "પેનલની લાઇટ બરાબર", "Area clean and safe": "જગ્યા સાફ અને સુરક્ષિત",
-  "Received": "મળી ગયું",
-});
-Object.assign(TR.hi, {
-  "Daily checks": "रोज़ की जाँच", "Fill readings": "रीडिंग भरें", "Done": "पूरा", "Do this now": "अब यह करें", "Next": "आगे", "Back": "पीछे", "steps done": "कदम पूरे",
-  "Something wrong?": "कुछ गड़बड़ है?", "Need material?": "सामान चाहिए?", "My work": "मेरा काम", "Start work": "काम शुरू करें", "Work done": "काम पूरा", "Can't do it": "नहीं हो सकता",
-  "Send": "भेजें", "Take photo": "फ़ोटो लें", "Use sample photo": "नमूना फ़ोटो", "Photo added": "फ़ोटो जुड़ गई", "Add a note (optional)": "नोट लिखें (ज़रूरी नहीं)", "Normal": "सामान्य",
-  "Too high": "ज़्यादा है", "Too low": "कम है", "Check the meter again": "मीटर फिर से देखें", "Yes, it is correct": "हाँ, सही है", "Last shift": "पिछली शिफ्ट", "Same as last": "पिछली जैसी",
-  "Equipment": "मशीनें", "OK": "ठीक", "Needs attention": "ध्यान दें", "Not running": "बंद है", "Check and send": "देखकर भेजें", "Send readings": "रीडिंग भेजें",
-  "Note from last shift": "पिछली शिफ्ट का नोट", "All normal": "सब ठीक", "Yes": "हाँ", "No": "नहीं", "What is wrong?": "क्या गड़बड़ है?", "Pump not working": "पंप नहीं चल रहा",
-  "Leakage": "लीकेज", "Water looks bad": "पानी ख़राब दिखता है", "Electrical trip": "बिजली ट्रिप", "Chemical finished": "केमिकल ख़त्म", "Other": "दूसरा",
-  "How long was the plant stopped?": "प्लांट कितनी देर बंद रहा?", "Not stopped": "बंद नहीं हुआ", "Under 1 hour": "1 घंटे से कम", "1 to 4 hours": "1 से 4 घंटे", "More than 4 hours": "4 घंटे से ज़्यादा",
-  "I fixed it": "मैंने ठीक किया", "Send request": "माँग भेजें", "Nothing to do now": "अभी कोई काम नहीं", "readings": "रीडिंग", "Reading": "रीडिंग", "of": "में से", "Before you leave": "जाने से पहले",
-  "Shift complete": "शिफ्ट पूरी", "Thank you. See you next shift.": "धन्यवाद. अगली शिफ्ट में मिलते हैं.", "Enter the reading": "रीडिंग लिखें", "This can't be right": "यह सही नहीं हो सकता",
-  "Tap a picture": "चित्र पर दबाएँ", "Choose what you need": "जो चाहिए वह चुनें", "Waiting for supervisor": "सुपरवाइज़र का इंतज़ार", "Start again": "फिर शुरू करें", "Resume": "फिर शुरू करें",
-  "No material": "सामान नहीं", "No power": "बिजली नहीं", "Need help": "मदद चाहिए", "Why?": "क्यों?", "Edit": "बदलें", "All checked": "सब जाँच लिया", "Back to my shift": "मेरी शिफ्ट पर वापस",
-  "Chemical low": "केमिकल कम", "Pump noisy": "पंप में आवाज़", "Filter choked": "फ़िल्टर जाम", "Leak seen": "लीक दिखा", "Foam": "झाग", "Colour changed": "रंग बदला", "Bad smell": "बदबू",
-  "Open issues": "बाकी समस्याएँ", "Listen": "सुनें", "Bigger text": "बड़े अक्षर",
-  "To do": "करना है", "In progress": "चालू", "In review": "जाँच में", "Blocked": "रुका", "Returned": "वापस आया", "Requested": "माँगा", "Approved": "मंज़ूर", "Issued": "भेजा", "PO raised": "ऑर्डर दिया", "Rejected": "नामंज़ूर",
-  "Pumps running, no unusual noise": "पंप चल रहे हैं, कोई अजीब आवाज़ नहीं", "No leaks around pipes and valves": "पाइप और वाल्व में लीक नहीं", "Chemical tanks filled": "केमिकल टंकी भरी है", "Panel lights normal": "पैनल की लाइट ठीक", "Area clean and safe": "जगह साफ़ और सुरक्षित",
-  "Received": "मिल गया",
-});
+/* Site app for operators: one job at a time, big buttons, pictures, larger text on request. Loaded last. */
 const lb = s => badge(L(s), TONE[s]);   // a status in the worker's language, keeping its colour
 
 /* read a line out loud in the chosen language, for people who find reading slow */
 const canSay = "speechSynthesis" in window;
-A.say = text => { if (!canSay) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = { gu: "gu-IN", hi: "hi-IN" }[S.lang] || "en-IN"; speechSynthesis.speak(u); };
+A.say = text => { if (!canSay) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-IN"; speechSynthesis.speak(u); };
 const sayBtn = text => canSay ? `<button type="button" class="say" data-act="say" data-id="${esc(text)}" aria-label="${L("Listen")}">${ic("volume-loud-bold-duotone")}</button>` : "";
 A.bigText = () => { S.big = !S.big; save(); render(true); };
 
@@ -63,11 +25,11 @@ function shiftState() {
   const s = curSite(), sh = rosterShift(s), att = myAtt(), key = `${s.id}_${today()}_${sh}`, ticks = S.checks[key] || [];
   const logged = S.logs.find(l => l.site === s.id && l.date === today() && l.shift === sh), handed = S.hand.find(h => h.site === s.id && h.date === today() && h.by === me().id);
   const steps = [
-    ["Check in", att?.in ? `${L("Done")}, ${att.in}` : SHIFTS[sh][0], !!att?.in, "login-3-bold-duotone", "do:checkin"],
+    ["Check in", att?.in ? `${L("Done")}, ${t12(att.in)}` : t12(SHIFTS[sh][0]), !!att?.in, "login-3-bold-duotone", "do:checkin"],
     ["Daily checks", `${ticks.length} / ${CHECKS.length}`, ticks.length === CHECKS.length, "checklist-minimalistic-bold-duotone", "ov:checks"],
-    ["Fill readings", logged ? `${L("Done")}, ${logged.at.slice(11, 16)}` : `${s.readings.length} ${L("readings")}`, !!logged, "notebook-bold-duotone", "go:logbook"],
+    ["Fill readings", logged ? `${L("Done")}, ${t12(logged.at.slice(11, 16))}` : `${s.readings.length} ${L("readings")}`, !!logged, "notebook-bold-duotone", "go:logbook"],
     ["Shift handover", handed ? L("Done") : L("Before you leave"), !!handed, "transfer-horizontal-bold-duotone", "ov:hand"],
-    ["Check out", att?.out ? `${L("Done")}, ${att.out}` : SHIFTS[sh][1], !!att?.out, "logout-3-bold-duotone", "do:checkout"],
+    ["Check out", att?.out ? `${L("Done")}, ${t12(att.out)}` : t12(SHIFTS[sh][1]), !!att?.out, "logout-3-bold-duotone", "do:checkout"],
   ];
   return { s, sh, att, key, ticks, steps, now: steps.findIndex(x => !x[2]) };
 }
@@ -76,7 +38,7 @@ function opToday() {
   const end = new Date(`${today()}T${SHIFTS[sh][1]}`); if (sh === "C") end.setDate(end.getDate() + 1); const left = Math.round((end - Date.now()) / 6e4);
   const mine = S.tasks.filter(t => t.who === me().id && isLive(t)).sort((a, b) => a.due.localeCompare(b.due));
   const asks = S.requests.filter(r => r.forId === s.id && r.by === me().id && r.status !== "Acknowledged" && (r.status !== "Rejected" || -diff(r.at.slice(0, 10)) < 3));
-  return `<section class="op-head"><div><small>${L("Your shift")}, ${fdate(today())}</small><h2>Shift ${sh} <span>${SHIFTS[sh].join("–")}</span></h2><p>${ic("map-point-bold-duotone")}${esc(s.name)}</p><div class="op-prog" aria-label="${done} of 5 ${L("steps done")}">${steps.map(x => `<i class="${x[2] ? "ok" : ""}"></i>`).join("")}<small>${done}/5</small></div></div></section>
+  return `<section class="op-head"><div><small>${L("Your shift")}, ${fdate(today())}</small><h2>Shift ${sh} <span>${span12(sh, "–")}</span></h2><p>${ic("map-point-bold-duotone")}${esc(s.name)}</p><div class="op-prog" aria-label="${done} of 5 ${L("steps done")}">${steps.map(x => `<i class="${x[2] ? "ok" : ""}"></i>`).join("")}<small>${done}/5</small></div></div></section>
   ${left > 0 && left < 480 ? `<p class="op-left">${ic("clock-circle-linear")}${Math.floor(left / 60)} h ${left % 60} min ${L("time left")}</p>` : ""}
   ${note && !steps[2][2] ? `<section class="op-note-in"><small>${L("Note from last shift")}, ${esc(uname(note.by).split(" ")[0])}</small><p>${esc(note.notes)}</p>${note.open ? `<p class="late">${esc(note.open)}</p>` : ""}${sayBtn(note.notes + ". " + (note.open || ""))}</section>` : ""}
   ${now < 0 ? `<section class="op-fin">${ic("check-circle-bold")}<h3>${L("Shift complete")}</h3><p>${L("Thank you. See you next shift.")}</p></section>` : ""}
@@ -175,31 +137,3 @@ A.wzSend = () => {
 const stasks0 = P["s-tasks"], issues0 = P.issues;
 P["s-tasks"] = () => S.role !== "operator" ? stasks0() : `<h2 class="ph-h">${L("Tasks")}</h2>${S.tasks.filter(t => t.who === me().id).sort((a, b) => (a.status === "Done") - (b.status === "Done") || a.due.localeCompare(b.due)).map(opTask).join("") || `<p class="op-empty">${L("Nothing to do now")}</p>`}`;
 P.issues = () => S.role !== "operator" ? issues0() : `<h2 class="ph-h">${L("Issues")}</h2>${openTickets().filter(t => t.assignee === me().id).map(t => `<article class="op-task"><div><b>${esc(t.cat)}</b><small>${t.no}, ${esc(refName(t.site))}${t.due ? ", " + due(t.due) : ""}</small></div>${lb(t.status)}<p>${esc(t.desc)}</p>${t.cause ? `<p class="op-why">${esc(t.cause)}</p>` : ""}${photo(t.photo, "big")}<div class="op-acts">${t.status === "In progress" ? btn(L("I fixed it"), "resolve", t.id, "primary", "camera-bold-duotone") : `<p class="op-wait">${ic("hourglass-line-bold-duotone")}${L("Waiting for supervisor")}</p>`}</div></article>`).join("") || `<div class="calm">${glyph("out")}<h3>${L("Nothing to do now")}</h3>${btn(L("Report problem"), "op", "ov:problem", "primary xl")}</div>`}`;
-Object.assign(TR.gu, { "Anything unusual?": "કંઈ અજુગતું?", "Tap what is true": "જે સાચું હોય તેના પર દબાવો", "Is it OK?": "બરાબર છે?", "time left": "બાકી" });
-Object.assign(TR.hi, { "Anything unusual?": "कुछ अजीब?", "Tap what is true": "जो सही हो उस पर दबाएँ", "Is it OK?": "ठीक है?", "time left": "बाकी" });
-Object.assign(TR.gu, { "Check in first": "પહેલાં હાજરી પૂરો", "Do the shift handover first": "પહેલાં શિફ્ટ સોંપણી કરો" });
-Object.assign(TR.hi, { "Check in first": "पहले हाज़िरी लगाएँ", "Do the shift handover first": "पहले शिफ्ट हैंडओवर करें" });
-/* Messages after saving follow the operator's language too */
-const TOAST_TR = [
-  [/^Sent\. The supervisor has been told\.$/, { gu: "મોકલ્યું. સુપરવાઇઝરને જાણ થઈ ગઈ.", hi: "भेज दिया. सुपरवाइज़र को बता दिया." }],
-  [/^Handover sent to (the )?next shift$/, { gu: "આગલી શિફ્ટને સોંપણી મોકલી", hi: "अगली शिफ्ट को हैंडओवर भेजा" }],
-  [/^Checked out of shift (\w+)$/, { gu: "શિફ્ટ $1 પૂરી, રજા લીધી", hi: "शिफ्ट $1 पूरी, चेक आउट" }],
-  [/^Checked in at (.+)$/, { gu: "$1 વાગ્યે હાજરી પુરાઈ", hi: "$1 बजे हाज़िरी लगी" }],
-  [/^Request sent for approval$/, { gu: "મંજૂરી માટે માંગણી મોકલી", hi: "मंज़ूरी के लिए माँग भेजी" }],
-  [/^Saved\. The supervisor will check (.+)$/, { gu: "સાચવ્યું. સુપરવાઇઝર તપાસશે: $1", hi: "सेव हो गया. सुपरवाइज़र जाँचेंगे: $1" }],
-  [/^Sent to the supervisor to check$/, { gu: "સુપરવાઇઝરને તપાસવા મોકલ્યું", hi: "सुपरवाइज़र को जाँचने भेजा" }],
-  [/^Sent to the supervisor to verify$/, { gu: "સુપરવાઇઝરને ખાતરી માટે મોકલ્યું", hi: "सुपरवाइज़र को पक्का करने भेजा" }],
-  [/^The supervisor has been told$/,{ gu: "સુપરવાઇઝરને જાણ થઈ ગઈ", hi: "सुपरवाइज़र को बता दिया" }],
-  [/^Task in progress$/, { gu: "કામ ચાલુ થયું", hi: "काम शुरू हुआ" }],
-  [/^Task done$/, { gu: "કામ પૂરું", hi: "काम पूरा" }],
-  [/^Task blocked$/, { gu: "કામ અટક્યું, સુપરવાઇઝરને જાણ", hi: "काम रुका, सुपरवाइज़र को बताया" }],
-  [/^Sent to stores for approval$/,{ gu: "સ્ટોરમાં મંજૂરી માટે મોકલ્યું", hi: "स्टोर को मंज़ूरी के लिए भेजा" }],
-  [/^Saved$/,{ gu: "સાચવ્યું", hi: "सेव हो गया" }],
-  [/^This shift is already filled in$/, { gu: "આ શિફ્ટ પહેલેથી ભરેલી છે", hi: "यह शिफ्ट पहले से भरी है" }],
-  [/^(.+) first$/, { gu: "પહેલાં $1", hi: "पहले $1" }]
-];
-const toast0 = toast;
-toast = (text, tone, undo) => {
-  if (S.role === "operator" && S.lang && S.lang !== "en") for (const [re, tr] of TOAST_TR) if (re.test(text) && tr[S.lang]) { text = text.replace(re, tr[S.lang]); break; }
-  return toast0(text, tone, undo);
-};

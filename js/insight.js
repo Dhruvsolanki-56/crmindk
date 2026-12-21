@@ -33,7 +33,7 @@ const drillHead = (title, n) => `<div class="an-dh"><h4>${title}</h4><button cla
 REPORT.flow = () => {
   const from = since(), ls = S.leads, quoted = ls.filter(l => l.quotes.length), won = ls.filter(l => l.stage === "Won"), lost = ls.filter(l => l.stage === "Lost");
   const running = S.projects.filter(p => !p.handed), handed = S.projects.filter(p => p.handed && p.handed >= from), logs = S.logs, late = logs.filter(l => ["Late", "Missed"].includes(l.status));
-  const tks = S.tickets, shut = tks.filter(t => t.status === "Closed"), inv = S.invoices.filter(v => v.issued >= from), billed = total(inv, v => v.amount), got = total(inv, v => v.paid);
+  const tks = S.tickets, shut = tks.filter(t => t.status === "Closed"), inv = S.invoices.filter(v => v.issued >= from), billed = total(inv, invTotal), got = total(inv, v => v.paid);
   const N = [
     ["enq", "Enquiries", ls.length, `${short(total(ls, l => l.value))} asked for`, "Every enquiry that came in during this period", "Win the work"],
     ["quo", "Quoted", quoted.length, `${pct(quoted.length, ls.length)}% of enquiries`, "Enquiries that got at least one priced quotation"],
@@ -62,7 +62,7 @@ REPORT.flow = () => {
     proj: () => table(["Project", "Stage", "Started", "Done"], S.projects.filter(p => !p.handed || p.handed >= from).map(p => tr([`<b>${esc(p.name)}</b><small class="muted"> ${esc(p.code)}</small>`, p.handed ? "Handed over " + fdate(p.handed) : esc(p.stages.find(s => s.status === "Active")?.name || "Handover"), fdate(p.start), Math.round(progress(p)) + "%"], "go", "projects/" + p.id))),
     plant: () => table(["Plant", "Shifts", "On time", "Late or missed"], S.sites.map(s => { const l = logs.filter(x => x.site === s.id), b = l.filter(x => ["Late", "Missed"].includes(x.status)).length; return tr([`<b>${esc(s.name)}</b>`, l.length, pct(l.length - b, l.length) + "%", b ? `<span class="late">${b}</span>` : 0], "go", "sites/" + s.id); })),
     care: () => table(["Complaint", "Plant", "Took", "Rating"], tks.map(t => tr([`<b>${t.no}</b><small class="muted"> ${esc(t.cat)}</small>`, esc(refName(t.site)), t.closed ? (hours(t.created, t.closed) < 48 ? Math.round(hours(t.created, t.closed)) + " h" : Math.round(hours(t.created, t.closed) / 24) + " d") : badge(t.status), t.rating ? t.rating + " of 5" : "–"], "go", "tickets/" + t.id))),
-    cash: () => table(["Invoice", "Customer", "Amount", "Received"], inv.map(v => tr([`<b>${v.no}</b>`, esc(cname(v.customer)), inr(v.amount), `${inr(v.paid)}${v.amount > v.paid ? ` <small class="${paid(v) === "Overdue" ? "late" : "muted"}">${paid(v).toLowerCase()}</small>` : ""}`], "inv", v.id)), "No invoices in this period"),
+    cash: () => table(["Invoice", "Customer", "Amount", "Received"], inv.map(v => tr([`<b>${v.no}</b>`, esc(cname(v.customer)), inr(invTotal(v)), `${inr(v.paid)}${invDue(v) > 0 ? ` <small class="${paid(v) === "Overdue" ? "late" : "muted"}">${paid(v).toLowerCase()}</small>` : ""}`], "inv", v.id)), "No invoices in this period"),
   };
   const slow = T.slice().sort((a, b) => b[1] / (b[0] === "Order to handover" ? 4 : 1) - a[1] / (a[0] === "Order to handover" ? 4 : 1))[0];
   return [`${ls.length ? `${pct(won.length, ls.length)}% of enquiries became orders.` : "No enquiries in this period."} ${lost.length ? `${plural(lost.length, "deal")} lost, mostly “${esc(lost[0].lostReason || "no reason given")}”.` : ""}`,

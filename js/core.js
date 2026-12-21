@@ -2,9 +2,9 @@
 const KEY = "tevoren-demo-v6";
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (!S || S.ver !== 7) S = seed();
+if (!S || S.ver !== 9) S = seed();
 /* expenses and repayments need an id so a single one can be removed; deleted records wait in the bin */
-const tidy = s => { s.bin ||= []; s.reimb ||= []; s.visits ||= []; [["costs", "x"], ["reimb", "b"]].forEach(([k, p]) => s[k].forEach((c, i) => c.id ||= p + "0" + i)); return s; };
+const tidy = s => { s.bin ||= []; s.pm ||= []; s.reimb ||= []; s.visits ||= []; [["costs", "x"], ["reimb", "b"]].forEach(([k, p]) => s[k].forEach((c, i) => c.id ||= p + "0" + i)); return s; };
 tidy(S);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Browser storage is full, remove some photos", "bad"); } };
 
@@ -20,7 +20,7 @@ const was = (list, id) => by(list, id) || S.bin?.flatMap(b => [[b.coll, b.rec], 
 const itemOf = id => was("items", id) || { name: "Deleted item", unit: "", rate: 0, reorder: 0, stock: {} };
 const nextNo = (list, pre, pad = 0) => pre + String(Math.max(0, ...[...S[list], ...S.bin.filter(b => b.coll === list).map(b => b.rec)].map(x => +String(x.no || x.code || "").replace(pre, "") || 0)) + 1).padStart(pad, "0");
 const me = () => S.users.find(u => u.role === S.role);
-const uname = id => was("users", id)?.name || "–";
+const uname = id => id === "sys" ? "System (automatic)" : was("users", id)?.name || "–";
 const cname = id => was("customers", id)?.name || "–";
 const refName = id => id === "Store" ? "Central store" : was("sites", id)?.name || was("projects", id)?.code || was("leads", id)?.name || was("tickets", id)?.no || id || "–";
 const today = () => day(0);
@@ -30,7 +30,17 @@ const now = () => { const d = new Date(); return `${iso(d)}T${pad(d.getHours())}
 const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
 const short = n => Math.abs(n) >= 1e7 ? "₹" + (n / 1e7).toFixed(2) + " Cr" : Math.abs(n) >= 1e5 ? "₹" + (n / 1e5).toFixed(1) + " L" : inr(n);
 const fdate = s => s ? new Date(s.length > 10 ? s : s + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(s.slice(0, 4) !== day(0).slice(0, 4) && { year: "2-digit" }) }) : "–";
-const ftime = s => s ? fdate(s) + ", " + s.slice(11, 16) : "–";
+/* every time on screen is 12-hour; records keep 24-hour "HH:MM" underneath so sorting and shifts stay exact */
+const t12 = hm => { const m = /^(\d{1,2}):(\d\d)/.exec(hm || ""); if (!m) return "–"; const h = +m[1]; return `${h % 12 || 12}:${m[2]} ${h % 24 < 12 ? "AM" : "PM"}`; };
+const span12 = (k, sep = " – ") => SHIFTS[k].map(t12).join(sep);
+const ftime = s => s ? fdate(s) + ", " + t12(s.slice(11, 16)) : "–";
+/* custom 12-hour time picker: the browser's own time box follows the phone's locale and can't be forced to AM/PM */
+const timeField = (name, id, v) => {
+  const m = /^(\d{1,2}):(\d\d)$/.exec(v || ""), h = m ? +m[1] : null, mi = m ? +m[2] : 0, val = m ? `${pad(h)}:${pad(mi)}` : "";
+  const mins = [...new Set([...Array(12)].map((_, i) => i * 5).concat(m ? [mi] : []))].sort((x, y) => x - y);
+  return `<div class="t12" data-t12><input type="hidden" name="${name}" value="${val}" data-was="${val}"><select id="${id}" aria-label="Hour"><option value="">--</option>${[...Array(12)].map((_, i) => i + 1).map(x => `<option value="${x}" ${m && h % 12 === x % 12 ? "selected" : ""}>${x}</option>`).join("")}</select><select aria-label="Minute">${mins.map(x => `<option value="${x}" ${m && x === mi ? "selected" : ""}>${pad(x)}</option>`).join("")}</select><select aria-label="AM or PM"><option ${m && h < 12 ? "selected" : ""}>AM</option><option ${m && h >= 12 ? "selected" : ""}>PM</option></select></div>`;
+};
+const syncTime = box => { const [hs, ms, ps] = box.querySelectorAll("select"), hid = box.querySelector("input"); hid.value = hs.value ? pad((+hs.value % 12) + (ps.value === "PM" ? 12 : 0)) + ":" + pad(+ms.value) : ""; };
 const diff = d => Math.round((new Date(d + "T00:00") - new Date(today() + "T00:00")) / 864e5);
 const due = d => { const n = diff(d); return n < 0 ? `<span class="late">${-n}d overdue</span>` : n === 0 ? `<span class="soon">Today</span>` : n === 1 ? "Tomorrow" : fdate(d); };
 
@@ -138,11 +148,14 @@ function form(title, fields, onSave, { submit = "Save", note = "", del = "" } = 
     else if (f.t === "textarea") c = `<textarea ${a} rows="3" placeholder="${esc(f.ph || "")}">${esc(v)}</textarea>`;
     else if (f.t === "photo") c = `<input type="hidden" name="${f.k}" value="${esc(v)}" data-was="${esc(v)}"><div class="drop"><label class="btn">${ic("camera-bold-duotone")}Take / upload photo<input type="file" accept="image/*" hidden></label><button type="button" class="btn ghost" data-sample="${f.sample || "sample:water"}">Use sample photo</button><img class="shot" hidden alt="Preview"></div>`;
     else if (f.t === "file") c = `<input type="hidden" name="${f.k}" value=""><div class="upl"><label class="btn">Choose a file<input type="file" hidden></label><span class="muted">PDF, picture or office file, up to 600 KB</span></div>`;
+    else if (f.t === "time") c = timeField(f.k, "f_" + f.k, v);
     else c = `<input ${a} type="${f.t || "text"}" value="${esc(v)}" placeholder="${esc(f.ph || "")}" ${f.t === "number" ? `step="any" inputmode="decimal" ${f.neg ? "" : 'min="0"'}` : f.from ? `min="${f.from}"` : ""}>`;
     return `<div class="f ${f.full || f.t === "textarea" || f.t === "photo" ? "full" : ""}"><label for="f_${f.k}">${f.l}${f.req ? " *" : ""}</label>${c}${f.hint ? `<small>${f.hint}</small>` : ""}</div>`;
   };
   m.innerHTML = `<form class="modal" novalidate><header class="dr-h"><div><h2>${esc(title)}</h2>${note ? `<small>${note}</small>` : ""}</div><button type="button" class="icon-btn" data-act="close" aria-label="Close">${X}</button></header><div class="fg">${fields.map(field).join("")}</div><footer>${del ? `<button type="button" class="btn ghost danger left" data-act="${del.slice(0, del.indexOf(":"))}" data-id="${esc(del.slice(del.indexOf(":") + 1))}">Delete</button>` : ""}<button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn primary">${submit}</button></footer></form>`;
   const fm = $("form", m);
+  $$("[data-t12]", m).forEach(b => b.onchange = () => syncTime(b));
+
   $$(".upl", m).forEach(box => $("input", box).onchange = e => {
     const x = e.target.files[0], keep = url => { box.previousElementSibling.value = JSON.stringify({ n: x.name, url }); $("span", box).textContent = x.name; };
     if (!x) return;
@@ -182,12 +195,21 @@ function commit(what, ref, message) {
   $$("#toasts .toast button").forEach(b => b.hidden = true); // only the newest change can be undone
   toast(message || what, "ok", before && (() => {
     if (S.audit[0]?.at !== mine.at || S.audit[0]?.what !== mine.what) return toast("Something else changed since, so this can no longer be undone", "bad");
-    const { role, lang } = S; S = JSON.parse(before); S.role = role; S.lang = lang; save(); render(true); paintDrawer(); toast("Undone, everything is back as it was");
+    const { role } = S; S = JSON.parse(before); S.role = role; save(); render(true); paintDrawer(); toast("Undone, everything is back as it was");
   }));
 }
 
 /* derived numbers */
-const paid = v => v.paid >= v.amount ? "Paid" : diff(v.due) < 0 ? "Overdue" : v.paid ? "Part paid" : "Unpaid";
+/* an invoice's amount is its taxable value; GST is added on top, and receipts are against the total */
+const gstRate = v => v.rate ?? 18;
+const invTax = v => Math.round(v.amount * gstRate(v) / 100);
+const invTotal = v => v.amount + invTax(v);
+const invDue = v => invTotal(v) - v.paid;
+const stateOf = c => c?.state || COMPANY.state;
+const gstSplit = v => { const intra = stateOf(by("customers", v.customer)) === COMPANY.state, tax = invTax(v), half = Math.floor(tax / 2); return intra ? { intra, cgst: half, sgst: tax - half, igst: 0 } : { intra, cgst: 0, sgst: 0, igst: tax }; };
+const slaTier = site => by("sites", site)?.contract?.tier || "Silver";
+const slaOf = (site, sev) => (SLA_TIERS[slaTier(site)] || SLA)[sev];
+const paid = v => v.paid >= invTotal(v) ? "Paid" : diff(v.due) < 0 ? "Overdue" : v.paid ? "Part paid" : "Unpaid";
 const overdueTask = t => !["Done", "Cancelled"].includes(t.status) && diff(t.due) < 0;
 const costOf = id => S.costs.filter(c => c.forId === id).reduce((a, c) => a + c.amt, 0);
 const progress = p => p.stages.filter(s => s.status === "Done").length / p.stages.length * 100;
@@ -195,11 +217,13 @@ const lowStock = () => S.items.filter(i => (i.stock.Store || 0) < i.reorder);
 const openTickets = () => S.tickets.filter(t => t.status !== "Closed");
 const slaState = t => {
   if (t.status === "Closed") return null;
-  const hrs = (Date.now() - new Date(t.created)) / 36e5, [resp, res] = SLA[t.sev];
+  const hrs = (Date.now() - new Date(t.created)) / 36e5, [resp, res] = slaOf(t.site, t.sev);
   if (t.status === "New" && hrs > resp) return "Response overdue";
   if (hrs > res || (t.due && diff(t.due) < 0)) return "Resolution overdue";
   return null;
 };
+/* 1 once a target is missed, 2 when it is missed by half again (escalated to the owner) */
+const slaLevel = t => { if (!slaState(t)) return 0; const hrs = (Date.now() - new Date(t.created)) / 36e5, [resp, res] = slaOf(t.site, t.sev); return (t.status === "New" ? hrs > resp * 1.5 : hrs > res * 1.5) ? 2 : 1; };
 const curShift = () => { const h = new Date().getHours(); return h >= 6 && h < 14 ? "A" : h >= 14 && h < 22 ? "B" : "C"; };
 const logHealth = site => { const l = S.logs.filter(x => !site || x.site === site); return l.length ? l.filter(x => !["Missed", "Late"].includes(x.status)).length / l.length * 100 : 100; };
 const renewals = () => S.sites.filter(s => diff(s.contract.end) <= 45);
@@ -208,7 +232,7 @@ function alerts() {
   const r = S.role, out = [], add = (roles, i, tone, title, sub, go, label, act, id) => roles.includes(r) && out.push({ i, tone, title, sub, go, label: label || "Open", act: act || "go", id: act ? id : go });
   openTickets().forEach(t => {
     if (t.status === "New") add(["owner", "service"], "chat-round-unread-bold-duotone", "bad", `New complaint ${t.no}`, `${cname(t.customer)} · ${t.cat}`, "tickets/" + t.id, "Assign", "assign", t.id);
-    else if (slaState(t)) add(["owner", "service"], "alarm-bold-duotone", "bad", `${t.no} ${slaState(t).toLowerCase()}`, refName(t.site), "tickets/" + t.id);
+    else if (slaState(t)) { add(["service"], "alarm-bold-duotone", "bad", `${t.no} ${slaState(t).toLowerCase()}`, refName(t.site), "tickets/" + t.id); add(["owner"], "alarm-bold-duotone", "bad", `${t.no} ${slaLevel(t) > 1 ? "escalated to you" : slaState(t).toLowerCase()}`, refName(t.site), "tickets/" + t.id); }
     if (t.status === "Resolved") add(["supervisor"], "shield-check-bold-duotone", "vio", `Verify ${t.no}`, "Corrective action submitted", "issues");
     if (t.status === "Await customer") add(["customer"], "star-bold-duotone", "vio", `Confirm ${t.no}`, "Please confirm or reopen", "c-tickets");
   });
@@ -219,7 +243,7 @@ function alerts() {
   lowStock().filter(i => !S.pos.some(o => o.item === i.id && o.status === "Ordered" && o.forId === "Store")).forEach(i => add(["owner", "purchase"], "danger-triangle-bold-duotone", "warn", "Low stock", i.name, "inventory", "Order", "order", i.id));
   S.logs.filter(l => ["Missed", "Exception"].includes(l.status) && diff(l.date) >= -3).forEach(l => add(["service", "supervisor", "owner"], "notebook-bold-duotone", "bad", `${l.status} logbook · shift ${l.shift}`, `${refName(l.site)} · ${fdate(l.date)}`, r === "supervisor" ? "review" : "sites/" + l.site, "Review", r === "supervisor" ? "" : "log", l.id));
   renewals().forEach(s => add(["owner", "service"], "refresh-circle-bold-duotone", "warn", "Contract renewal", `${s.name} ends ${fdate(s.contract.end)}`, "sites/" + s.id, "Renew", "renew", s.id));
-  S.invoices.filter(v => paid(v) === "Overdue").forEach(v => add(["owner", "hr"], "bill-list-bold-duotone", "bad", v.no + " overdue", `${cname(v.customer)} · ${short(v.amount - v.paid)}`, "finance", "Record receipt", "receipt", v.id));
+  S.invoices.filter(v => paid(v) === "Overdue").forEach(v => add(["owner", "hr"], "bill-list-bold-duotone", "bad", v.no + " overdue", `${cname(v.customer)} · ${short(invDue(v))}`, "finance", "Record receipt", "receipt", v.id));
   S.tasks.filter(t => t.who === me()?.id && !["Done", "Cancelled"].includes(t.status)).forEach(t => add(["operator"], "checklist-minimalistic-bold-duotone", "info", "Your task", t.title, "s-tasks"));
   /* today's shifts that are more than two hours in with nothing entered */
   const hr = new Date().getHours() + new Date().getMinutes() / 60;
@@ -263,12 +287,12 @@ A.roles = () => {
   m.innerHTML = `<div class="modal wide"><header class="dr-h"><div><h2>Switch demo role</h2><small>Each role sees only its own menu, records and actions.</small></div><button class="icon-btn" data-act="close">${X}</button></header>${roleGrid()}<footer>${btn("Reset demo data", "reset", "", "ghost", "restart-bold")}${btn("Sign out", "logout", "", "", "logout-2-bold-duotone")}</footer></div>`;
   $("#layer").append(m);
 };
-A.reset = () => { if (!confirm("Reset all demo records to the starting data?")) return; localStorage.removeItem(KEY); location.hash = ""; location.reload(); };
+A.reset = () => ask("Reset the demo data?", "<p>Every record goes back to the starting data. Anything you added or changed is lost.</p>", "Reset data", () => { localStorage.removeItem(KEY); location.hash = ""; location.reload(); });
 const ROLE_ICON = { owner: ["crown-bold-duotone", "navy"], sales: ["graph-up-bold-duotone", "blue"], pm: ["layers-bold-duotone", "teal"], purchase: ["box-bold-duotone", "orange"], hr: ["wallet-money-bold-duotone", "violet"], service: ["headphones-round-sound-bold-duotone", "blue"], supervisor: ["shield-user-bold-duotone", "lime"], operator: ["smartphone-bold-duotone", "teal"], customer: ["buildings-2-bold-duotone", "orange"] };
 const roleGrid = () => `<div class="roles">${[["Motera office", ["owner", "sales", "pm", "purchase", "hr", "service"]], ["Site service app", ["supervisor", "operator"]], ["Customer portal", ["customer"]]].map(([g, rs]) => `<div class="role-g"><h4>${g}</h4><div>${rs.map(r => { const u = S.users.find(x => x.role === r); return `<button class="role ${S.role === r ? "on" : ""}" data-act="role" data-id="${r}">${ava(u.id)}<span><b>${esc(u.name)}</b><small>${esc(u.title)}</small></span>${ic("alt-arrow-right-linear", "go")}</button>`; }).join("")}</div></div>`).join("")}</div>`;
 
 const login = () => `<main class="si"><section class="si-a"><div class="brand-row">${logo()}<b>Tevoren</b></div>
-  <div><h1>From first enquiry to the daily logbook.</h1><p>Office, plant team and customer all work on the same record.</p></div>
+  <div><h1>From first enquiry to the daily logbook.</h1><p>${COMPANY.name}: water and wastewater plants, built and kept running. Office, plant team and customer all work on the same record.</p></div>
   <div class="si-t">${[["Enquiry", "tank"], ["Quotation", "dose"], ["Project", "filter"], ["Handover", "membrane"], ["Daily service", "out"]].map(([n, g]) => `<div>${glyph(g)}<span>${n}</span></div>`).join("")}</div></section>
   <section class="si-b"><div><h2>Who is signing in?</h2><p>Choose a person to open their view. Names and figures are made up, and there is no password.</p>${roleGrid()}</div></section></main>`;
 
@@ -414,6 +438,7 @@ function render(soft) {
   const body = role.portal === "site" && !mySites().length ? `<div class="calm">${glyph("filter")}<h3>No plant assigned</h3><p>The service manager can add you to a shift under Service sites.</p></div>` : P[page](id);
   document.body.className = "is-" + role.portal + (soft ? " soft" : "");
   app.innerHTML = role.portal === "office" ? officeShell(page, body) : role.portal === "site" ? siteShell(page, body) : customerShell(page, body);
+  fitOverlays();
   if (soft) { if ($(".view")) $(".view").scrollTop = y; } else { countUp(); }
   hideDenied(app); bindDrag(); enhance();
   $$(".plan-s", app).forEach(g => { const d = $(".now", g); if (d && g.scrollWidth > g.clientWidth) g.scrollLeft = d.getBoundingClientRect().left - g.getBoundingClientRect().left - g.clientWidth * .65; });
@@ -450,5 +475,6 @@ function boot() {
   });
   addEventListener("hashchange", () => { UIS.menu = false; closeDrawer(); $("#modal")?.remove(); render(); });
   addEventListener("storage", e => { if (e.key === KEY) { const r = S.role; S = tidy(JSON.parse(e.newValue) || seed()); S.role = r; render(true); paintDrawer(); } });
+  typeof autoRun === "function" && autoRun();
   render();
 }

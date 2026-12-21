@@ -39,7 +39,7 @@ const GENERIC = /^(Document needs approval|Leave needs approval|New task for you
 P.home = () => {
   const u = me(), al = alerts(), h = new Date().getHours(), has = k => ROLES[S.role].nav.includes(k), sum = (l, f) => l.reduce((a, x) => a + f(x), 0), share = (a, b) => b ? Math.round(a / b * 100) : 0;
   const open = S.leads.filter(l => !["Won", "Lost"].includes(l.stage)), active = S.projects.filter(p => !p.handed), late = S.tasks.filter(overdueTask).length, urgent = al.filter(a => a.tone === "bad");
-  const owed = v => v.amount - v.paid, owedAll = sum(S.invoices, owed), od = sum(S.invoices.filter(v => paid(v) === "Overdue"), owed), value = sum(open, l => l.value), quoted = sum(open.filter(l => ["Quotation", "Negotiation"].includes(l.stage)), l => l.value);
+  const owed = v => invDue(v), owedAll = sum(S.invoices, owed), od = sum(S.invoices.filter(v => paid(v) === "Overdue"), owed), value = sum(open, l => l.value), quoted = sum(open.filter(l => ["Quotation", "Negotiation"].includes(l.stage)), l => l.value);
   const mine = S.tasks.filter(t => t.who === u.id && !["Done", "Cancelled"].includes(t.status)), breach = openTickets().filter(slaState).length, review = S.logs.filter(l => l.status === "Exception").length, low = lowStock().length, asked = S.requests.filter(r => r.status === "Requested").length;
   const link = (go, label) => has(go) ? `<a class="link" href="#/${go}">${label}</a>` : "";
 
@@ -129,7 +129,7 @@ function csv(name, rows) {
 A.newLead = () => form("New enquiry", [
   { k: "name", l: "Customer / company", req: 1 }, { k: "contact", l: "Contact person", req: 1 },
   { k: "source", l: "Source", t: "select", o: ["Website", "Referral", "Exhibition", "Field visit", "Direct enquiry"] }, { k: "location", l: "Location" },
-  { k: "requirement", l: "Requirement", req: 1, full: 1, ph: "e.g. 100 KLD ETP with recycle" },
+  { k: "line", l: "Tevoren service line", t: "select", o: LINES }, { k: "requirement", l: "Requirement", req: 1, full: 1, ph: "e.g. 100 KLD ETP with recycle" },
   { k: "phone", l: "Phone", t: "tel" }, { k: "value", l: "Expected value (₹)", t: "number", req: 1, pos: 1 }, { k: "followUp", l: "Next follow-up", t: "date", v: day(2), req: 1, from: today() },
   { k: "owner", l: "Assigned to", t: "select", o: [["u2", uname("u2")], ["u1", uname("u1")]] },
 ], d => {
@@ -216,13 +216,13 @@ const activityFor = ref => { const list = S.audit.filter(a => a.ref === ref).sli
 function projectPage(p) {
   const v = tab("p_" + p.id, "over"), edit = can("project"), tasks = S.tasks.filter(t => t.src === p.id), cost = k => S.costs.filter(c => c.forId === p.id && c.type === k).reduce((a, c) => a + c.amt, 0);
   const allDone = p.stages.slice(0, -1).every(s => s.status === "Done"), site = S.sites.find(s => s.project === p.id), now = p.stages.find(s => s.status === "Active"), behind = now && !p.handed && diff(now.due) < 0 ? -diff(now.due) : 0;
-  const invs = S.invoices.filter(x => x.forId === p.id), billed = invs.reduce((a, x) => a + x.amount, 0), got = invs.reduce((a, x) => a + x.paid, 0), spent = costOf(p.id), max = Math.max(1, p.value, billed, spent);
+  const invs = S.invoices.filter(x => x.forId === p.id), billed = invs.reduce((a, x) => a + invTotal(x), 0), got = invs.reduce((a, x) => a + x.paid, 0), spent = costOf(p.id), max = Math.max(1, p.value, billed, spent);
   const open = tasks.filter(t => !["Done", "Cancelled"].includes(t.status)).sort((a, b) => a.due.localeCompare(b.due)), reqs = S.requests.filter(r => r.forId === p.id), pos = S.pos.filter(o => o.forId === p.id);
   let body;
   if (v === "tasks") body = card("Tasks", taskTable(tasks), can("task") ? btn("Add task", "newTask", p.id, "sm") : "") + planner(tasks) + card("Stages, planned and actual", table(["Stage", "Responsible", "Planned", "Finished", "Difference", "Status"], p.stages.map((s, i) => tr([`<b>${esc(s.name)}</b>`, person(s.who || p.pm), fdate(s.due), s.done ? fdate(s.done) : "–", slipText(s), badge(s.status)], edit && !p.handed ? "editStage" : "", p.id + ":" + i))));
   else if (v === "material") body = card("Material requests", `<div class="ord">${reqs.map(reqRow).join("") || empty("No material requested yet")}</div>`, can("request") ? btn("Request material", "newRequest", p.id, "sm primary") : "") + card("Purchase orders", `<div class="ord">${pos.map(ordRow).join("") || empty("No purchase orders")}</div>`);
   else if (v === "money") body = `<section class="card mil"><header class="card-h"><h3>Milestones</h3><p class="muted">${p.billing.filter(b => b.inv).length} of ${p.billing.length} billed</p></header><div>${p.billing.map((b, i) => `<article class="${b.inv ? "on" : ""}" style="flex:${b.pct}"><u></u><small>${b.pct}%</small><b>${esc(b.n)}</b><span>${short(p.value * b.pct / 100)}</span>${b.inv ? `<span class="badge b-ok"><i></i>Billed</span>` : can("finance") ? btn("Raise invoice", "billMs", p.id + ":" + i, "sm") : badge("Pending")}</article>`).join("")}</div></section>
-    ${card("Invoices", table(["Invoice", "For", "Due", "Amount", "Received", "Status"], invs.map(x => tr([`<b>${x.no}</b>`, esc(x.desc), fdate(x.due), inr(x.amount), inr(x.paid), badge(paid(x))], sees("finance") ? "inv" : "", x.id)), "Nothing billed yet"))}`;
+    ${card("Invoices", table(["Invoice", "For", "Due", "Amount", "Received", "Status"], invs.map(x => tr([`<b>${x.no}</b>`, esc(x.desc), fdate(x.due), inr(invTotal(x)), inr(x.paid), badge(paid(x))], sees("finance") ? "inv" : "", x.id)), "Nothing billed yet"))}`;
   else if (v === "docs") body = card("Documents", docList(p.docs, edit ? p.id : ""), edit ? btn("Attach", "addDoc", p.id, "sm") : "");
   else body = `<div class="split"><div><section class="card mny"><header class="card-h"><h3>Money against the contract</h3><p class="muted">${p.value - spent >= 0 ? `${short(p.value - spent)} left after costs` : `<span class="late">${short(spent - p.value)} over the contract</span>`}</p></header>
       ${mrow("Contract", short(p.value), [["Contract", p.value, "m-l"]], max)}${mrow("Billed", short(billed), [["Received", got, "m-1"], ["Not yet received", billed - got, "m-h"]], max)}${mrow("Spent", short(spent), [["Material", cost("Material"), "m-4"], ["Manpower", cost("Manpower"), "m-2"], ["Other", cost("Other"), "m-3"]], max)}
@@ -245,7 +245,7 @@ A.handover = id => {
     { k: "c1", l: "Commissioning checklist signed", t: "select", o: ["Yes", "No"] }, { k: "c2", l: "Final documents shared", t: "select", o: ["Yes", "No"] },
     { k: "name", l: "Plant name", v: cname(p.customer).split(" ")[0] + " " + p.name, req: 1, full: 1 }, { k: "warranty", l: "Warranty until", t: "date", v: day(365), req: 1, from: today() },
     { k: "value", l: "Annual O&M value (₹)", t: "number", v: 960000, req: 1, pos: 1 },
-    ...["A", "B", "C"].map((s, i) => ({ k: s, l: `Shift ${s} operator (${SHIFTS[s].join("–")})`, t: "select", o: operators().map(u => [u, uname(u)]), v: freeOps()[i] })),
+    ...["A", "B", "C"].map((s, i) => ({ k: s, l: `Shift ${s} operator (${span12(s, "–")})`, t: "select", o: operators().map(u => [u, uname(u)]), v: freeOps()[i] })),
   ], d => {
     if (d.c1 !== "Yes" || d.c2 !== "Yes") { toast("Checklist and final documents must be complete", "bad"); return false; }
     if (new Set([d.A, d.B, d.C]).size < 3) { toast("Each shift needs a different operator", "bad"); return false; }
@@ -276,7 +276,7 @@ function setTask(id, status) {
   const dep = t.dep && by("tasks", t.dep);
   if (dep && isLive(dep) && ["In progress", "In review", "Done"].includes(status)) return toast(`Finish "${dep.title}" first`, "bad");
   if (status === "Done" && !["owner", "pm", "supervisor", "service"].includes(S.role) && me().id !== t.approver) return toast("Completion needs approval, submit for review", "bad");
-  const go = reason => { t.status = status; delete t.reason; if (reason) { t.reason = reason; t.comments.unshift({ at: now(), by: me().id, text: status + ": " + reason }); } commit("Task " + status.toLowerCase(), t.title); };
+  const go = reason => { t.status = status; delete t.reason; if (status === "Done" && t.pm && typeof rollPM === "function") rollPM(t); if (reason) { t.reason = reason; t.comments.unshift({ at: now(), by: me().id, text: status + ": " + reason }); } commit("Task " + status.toLowerCase(), t.title); };
   if (["Blocked", "Returned", "Cancelled"].includes(status)) return form(status + ", give a reason", [{ k: "r", l: "Reason", t: "textarea", req: 1 }], d => go(d.r));
   go();
 }

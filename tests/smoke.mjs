@@ -21,7 +21,7 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 
 const problems = new Set();
 let screens = 0;
 /* "wide font" stands in for phones whose own font is broader than ours */
-const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 375, height: 812 }, "phone with a wide font": { width: 375, height: 812 } };
+const sizes = { desktop: { width: 1440, height: 900 }, tablet: { width: 768, height: 1024 }, phone: { width: 375, height: 812 }, "phone with a wide font": { width: 375, height: 812 } };
 async function open(viewport) {
   const page = await browser.newPage({ viewport }); // each page is a separate visitor with its own saved data
   await page.route(url => !url.href.startsWith(base), r => r.abort()); // fonts and icons come from outside
@@ -49,7 +49,10 @@ async function visit(size, roles) {
           const v = document.querySelector(".view"), out = [];
           if (!v || v.innerText.trim().length < 20) return ["the screen is empty"];
           if (/\\bundefined\\b|\\bNaN\\b|\\[object /.test(v.innerText)) out.push("broken text on screen");
+          if (/\\b([01]?\\d|2[0-3]):[0-5]\\d\\b(?!\\s?[AP]M)/.test(v.innerText)) out.push("24-hour time on screen: " + v.innerText.match(/.{0,25}\\b([01]?\\d|2[0-3]):[0-5]\\d\\b(?!\\s?[AP]M).{0,10}/)[0].replace(/\\s+/g, " "));
           if (v.scrollWidth > v.clientWidth + 1) out.push("scrolls sideways");
+          scanControls(); /* the upgrade normally runs just before the browser paints */
+          if (document.querySelector("select:not(.dd-native), input[type=date]:not(.dd-native)")) out.push("browser dropdown or date box on screen");
           return out; })()`);
         found.forEach(f => problems.add(`${size}, ${where}: ${f}`));
         screens++;

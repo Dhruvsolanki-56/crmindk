@@ -1,25 +1,19 @@
 /* Site service app (phone first) and customer portal */
-const TR = {
-  gu: { "Today": "આજે", "Logbook": "લોગબુક", "Tasks": "કામ", "Issues": "સમસ્યા", "Review": "તપાસ", "Check in": "હાજરી પૂરો", "Check out": "રજા લો", "Fill logbook": "લોગબુક ભરો", "Request material": "સામાન મંગાવો", "Report problem": "સમસ્યા જણાવો", "Shift handover": "શિફ્ટ સોંપણી", "Checklist": "ચેકલિસ્ટ", "Your shift": "તમારી શિફ્ટ" },
-  hi: { "Today": "आज", "Logbook": "लॉगबुक", "Tasks": "काम", "Issues": "समस्या", "Review": "जाँच", "Check in": "हाज़िरी लगाएँ", "Check out": "छुट्टी करें", "Fill logbook": "लॉगबुक भरें", "Request material": "सामान मँगाएँ", "Report problem": "समस्या बताएँ", "Shift handover": "शिफ्ट सौंपें", "Checklist": "चेकलिस्ट", "Your shift": "आपकी शिफ्ट" },
-};
-const L = s => TR[S.lang]?.[s] || s;
+const L = s => s; // the app is English only
 const mySites = () => S.sites.filter(s => me().sites?.includes(s.id));
 const curSite = () => mySites().find(s => s.id === UIS.site) || mySites()[0];
 const rosterShift = s => Object.keys(s.roster).find(k => s.roster[k][0] === me().id) || curShift();
 const myAtt = () => S.attendance.find(a => a.emp === me().id && a.date === today());
-A.lang = l => { S.lang = l; save(); render(true); };
 A.pickSite = id => { UIS.site = id; render(true); };
 
 const SNAV = { today: ["Today", "home-angle-bold-duotone"], logbook: ["Logbook", "notebook-bold-duotone"], "s-tasks": ["Tasks", "checklist-minimalistic-bold-duotone"], issues: ["Issues", "danger-triangle-bold-duotone"], review: ["Review", "shield-check-bold-duotone"] };
 function siteShell(page, body) {
   const u = me(), al = alerts();
   return `<div class="stage">
-  <aside class="stage-info"><div class="brand-row">${logo()}<b>Tevoren</b><span class="tag">Site app</span></div><h2>Made for the plant floor.</h2><p>The shift is five numbered steps. One reading per screen, pictures instead of typing, and Gujarati, Hindi or English. Open it on a phone and it fills the screen.</p>
+  <aside class="stage-info"><div class="brand-row">${logo()}<b>Tevoren</b><span class="tag">Site app</span></div><h2>Made for the plant floor.</h2><p>The shift is five numbered steps. One reading per screen, pictures instead of typing,. Open it on a phone and it fills the screen.</p>
     <ul>${[["list-check-bold-duotone", "A green button always shows the next step"], ["notebook-bold-duotone", "Readings one at a time, with the normal range drawn"], ["gallery-bold-duotone", "Report a problem by tapping a picture"], ["volume-loud-bold-duotone", "A+ for bigger text, speaker to listen"]].map(([i, t]) => `<li>${ic(i)}${t}</li>`).join("")}</ul>${btn("Switch role", "roles", "", "", "users-group-rounded-bold-duotone")}</aside>
   <div class="phone ${S.big ? "bigt" : ""}">
     <header class="ph-top"><button class="ph-me" data-act="roles">${ava(u.id)}<span><b>${esc(u.name)}</b><small>${esc(u.title)}</small></span></button>
-      <div class="lang">${[["en", "EN"], ["gu", "ગુ"], ["hi", "हि"]].map(([k, t]) => `<button class="${S.lang === k ? "on" : ""}" data-act="lang" data-id="${k}">${t}</button>`).join("")}</div>
       <button class="icon-btn txt ${S.big ? "on" : ""}" data-act="bigText" aria-pressed="${!!S.big}" aria-label="${L("Bigger text")}" title="${L("Bigger text")}">A+</button><button class="icon-btn" data-act="bell" aria-label="Notifications">${ic("bell-linear")}${al.length ? "<i class='dot'></i>" : ""}</button></header>
     <div class="view">${mySites().length > 1 ? `<div class="site-pick">${mySites().map(s => `<button class="${curSite().id === s.id ? "on" : ""}" data-act="pickSite" data-id="${s.id}">${esc(s.name)}</button>`).join("")}</div>` : ""}${body}</div>
     <nav class="tabbar">${ROLES[S.role].nav.map(k => `<a class="${page === k ? "on" : ""}" href="#/${k}" onclick="UIS.ov=''">${ic(SNAV[k][1])}<span>${L(SNAV[k][0])}</span></a>`).join("")}</nav>
@@ -31,8 +25,8 @@ P.today = () => {
   const s = curSite(), sh = rosterShift(s), att = myAtt(), note = S.hand.filter(h => h.site === s.id).at(0);
   const key = `${s.id}_${today()}_${sh}`, done = S.checks[key] || [], logged = S.logs.some(l => l.site === s.id && l.date === today() && l.shift === sh);
   const sup = S.role === "supervisor";
-  return `<div class="shift-card"><small>${L("Your shift")} · ${fdate(today())}</small><h2>Shift ${sh} <span>${SHIFTS[sh].join(" – ")}</span></h2><p>${ic("map-point-bold-duotone")}${esc(s.name)}</p>
-    ${att?.in ? `<div class="row between"><span class="pill ok">${ic("check-circle-bold")}In at ${att.in}${att.out ? " · out " + att.out : ""}</span>${att.out ? "" : `<button class="btn glass" data-act="checkout">${L("Check out")}</button>`}</div>` : `<button class="btn light xl" data-act="checkin">${ic("login-3-bold-duotone")}${L("Check in")}</button>`}</div>
+  return `<div class="shift-card"><small>${L("Your shift")} · ${fdate(today())}</small><h2>Shift ${sh} <span>${span12(sh, " – ")}</span></h2><p>${ic("map-point-bold-duotone")}${esc(s.name)}</p>
+    ${att?.in ? `<div class="row between"><span class="pill ok">${ic("check-circle-bold")}In at ${t12(att.in)}${att.out ? " · out " + t12(att.out) : ""}</span>${att.out ? "" : `<button class="btn glass" data-act="checkout">${L("Check out")}</button>`}</div>` : `<button class="btn light xl" data-act="checkin">${ic("login-3-bold-duotone")}${L("Check in")}</button>`}</div>
   ${note ? `<div class="hand-note">${tile("chat-square-like-bold-duotone", "orange")}<span><b>Note from shift ${note.shift} · ${esc(uname(note.by))}</b><p>${esc(note.notes)}</p>${note.open ? `<small class="soon">Open: ${esc(note.open)}</small>` : ""}</span>${note.by === me().id ? xBtn("del", "hand:" + note.id, "Delete this note") : ""}</div>` : ""}
   <div class="bigs">
     ${sup ? big("Review", `${S.logs.filter(l => me().sites.includes(l.site) && ["Exception", "Missed", "Late", "Submitted"].includes(l.status)).length} entries`, "shield-check-bold-duotone", "blue", "go", "review") : big("Fill logbook", logged ? "Done for this shift" : sh === curShift() ? "Due now" : "Not filled yet", "notebook-bold-duotone", "blue", "go", "logbook")}
@@ -59,7 +53,7 @@ P.logbook = () => {
   const s = curSite(), sh = rosterShift(s), existing = S.logs.find(l => l.site === s.id && l.date === today() && l.shift === sh);
   const past = logsFor(s.id).slice(0, 6);
   const entry = existing ? `<div class="done-card">${ic("check-circle-bold")}<h3>Shift ${sh} logbook submitted</h3><p>${ftime(existing.at)}</p>${badge(existing.status)}${btn("View entry", "log", existing.id, "")}</div>`
-    : `<form class="logform" onsubmit="submitLog(event)" oninput="countRead(this)"><p class="muted">Shift ${sh}, due at ${SHIFTS[sh][0]}, ${esc(s.name)}</p><div class="fill"><u>${s.readings.map(() => "<i></i>").join("")}</u><span id="filled">0 of ${s.readings.length} readings</span></div>
+    : `<form class="logform" onsubmit="submitLog(event)" oninput="countRead(this)"><p class="muted">Shift ${sh}, due at ${t12(SHIFTS[sh][0])}, ${esc(s.name)}</p><div class="fill"><u>${s.readings.map(() => "<i></i>").join("")}</u><span id="filled">0 of ${s.readings.length} readings</span></div>
     ${s.readings.map(r => `<label class="read"><span><b>${esc(r.label)}</b><small>Normal ${r.min} – ${r.max} ${esc(r.unit)}</small></span><input name="${r.key}" type="number" step="any" inputmode="decimal" required data-min="${r.min}" data-max="${r.max}" oninput="this.parentNode.classList.toggle('bad', this.value!=='' && (+this.value<+this.dataset.min || +this.value>+this.dataset.max))" placeholder="–"></label>`).join("")}
     <div class="eqc"><b>Equipment</b>${s.equipment.map((e, i) => `<label><span>${esc(e)}</span><select name="eq${i}">${["OK", "Needs attention", "Not running"].map(o => `<option>${o}</option>`).join("")}</select></label>`).join("")}</div>
     <label class="obs"><b>Observation</b><textarea name="notes" rows="2" placeholder="Anything unusual? (optional)"></textarea></label>
@@ -82,7 +76,7 @@ function submitLog(e) {
   const odd = s.readings.find(r => oddValue(r, values[r.key]));
   if (odd) { toast(`Check ${odd.label}. ${values[odd.key]} can't be right.`, "bad"); return e.target.elements[odd.key].focus(); }
   const bad = s.readings.filter(r => outOf(r, values[r.key])), checks = s.equipment.map((e, i) => [e, d["eq" + i] || "OK"]), down = checks.filter(c => c[1] !== "OK");
-  const start = new Date(`${today()}T${SHIFTS[sh][0]}`), late = (Date.now() - start) / 36e5 > 2;
+  const start = new Date(`${today()}T${t12(SHIFTS[sh][0])}`), late = (Date.now() - start) / 36e5 > 2;
   S.logs.push({ id: uid("g"), site: s.id, date: today(), shift: sh, by: me().id, sched: SHIFTS[sh][0], at: now(), checks, list: (S.checks[`${s.id}_${today()}_${sh}`] || []).length, status: bad.length || down.length ? "Exception" : late ? "Late" : "Submitted", values, notes: d.notes, photo: logShot });
   logShot = "";
   commit("Submitted logbook" + (bad.length || down.length ? " with exception" : ""), s.name, bad.length || down.length ? "Saved. Supervisor will review " + [...bad.map(r => r.label), ...down.map(c => c[0])].join(", ") : "Logbook saved");
@@ -123,7 +117,7 @@ P["c-tickets"] = () => head("Tickets & feedback", "Track resolution, confirm it,
   cTickets().map(t => {
     const step = { New: 0, Reopened: 1, "In progress": 2, Resolved: 2, "Await customer": 3, Closed: 4 }[t.status];
     const shown = { Resolved: "In progress", "Await customer": "Resolved" }[t.status] || t.status;
-    return `<section class="card ticket"><div class="t-grid">${photo(t.photo)}<div><div class="row between wrap"><h3>${t.no} · ${esc(t.cat)}</h3><span class="row">${badge(t.sev)}${badge(shown)}</span></div><p>${esc(t.desc)}</p><small class="muted">${esc(refName(t.site))} · raised ${ftime(t.created)} · target response ${SLA[t.sev][0]} h, resolution ${SLA[t.sev][1]} h</small>
+    return `<section class="card ticket"><div class="t-grid">${photo(t.photo)}<div><div class="row between wrap"><h3>${t.no} · ${esc(t.cat)}</h3><span class="row">${badge(t.sev)}${badge(shown)}</span></div><p>${esc(t.desc)}</p><small class="muted">${esc(refName(t.site))} · raised ${ftime(t.created)} · target response ${slaOf(t.site, t.sev)[0]} h, resolution ${slaOf(t.site, t.sev)[1]} h</small>
     <div class="track-steps">${["Received", "Assigned", "Working", "Please confirm", "Closed"].map((n, i) => `<span class="${i <= step ? "on" : ""}"><i></i>${n}</span>`).join("")}</div>
     ${["Await customer", "Closed"].includes(t.status) && t.resolution ? `<p class="box"><b>What was done:</b> ${esc(t.resolution.notes)}</p>${photo(t.resolution.photo)}` : ""}
     ${t.status === "New" ? `<div class="row">${delBtn("tickets", t.id, "sm", "Withdraw")}</div>` : ""}${t.status === "Await customer" ? `<div class="row wrap">${btn("Confirm & rate", "confirm", t.id, "primary", "star-bold-duotone")}${btn("Not resolved, reopen", "reopen", t.id)}</div>` : ""}
@@ -132,13 +126,16 @@ P["c-tickets"] = () => head("Tickets & feedback", "Track resolution, confirm it,
 P["c-docs"] = () => {
   const docs = S.projects.filter(p => p.customer === myCust()).flatMap(p => p.docs.map(docOf).filter(d => d.ok && d.share).map(d => ({ ...d, from: p.code })));
   const invs = S.invoices.filter(v => v.customer === myCust());
-  return head("Reports & documents", "Only approved information for your sites.") + card("Approved documents", docList(docs)) +
+  return head("Reports & documents", "Only approved information for your sites.") + custContractCard() + custDocsCard() + card("Approved documents", docList(docs)) +
     card("Service history", table(["Date", "Plant", "Work", "Status"], [...S.tasks.filter(t => cSites().some(s => s.id === t.src) && t.status === "Done").map(t => tr([fdate(t.due), esc(refName(t.src)), esc(t.title), badge("Done")])), ...cTickets().filter(t => t.status === "Closed").map(t => tr([fdate(t.closed), esc(refName(t.site)), esc(t.cat), badge("Closed")]))])) +
-    card("Invoices", table(["Invoice", "For", "Amount", "Due", "Status"], invs.map(v => tr([v.no, esc(v.desc), inr(v.amount), fdate(v.due), badge(paid(v))]))));
+    card("Invoices", table(["Invoice", "For", "Total with GST", "Due", "Status"], invs.map(v => tr([v.no, esc(v.desc), inr(invTotal(v)), fdate(v.due), badge(paid(v))]))));
 };
 A.raise = () => form("Raise an issue", [
   { k: "site", l: "Plant", t: "select", o: cSites().map(s => [s.id, s.name]) }, { k: "cat", l: "Category", t: "select", o: ["Poor plant performance", "Leakage", "Equipment breakdown", "Water quality", "Service visit", "Other"] },
   { k: "sev", l: "Severity", t: "select", o: ["Critical", "High", "Medium", "Low"], v: "High" }, { k: "desc", l: "What is happening?", t: "textarea", req: 1 }, { k: "photo", l: "Photo", t: "photo" },
-], d => { const no = nextNo("tickets", "TKT-"); S.tickets.unshift({ id: uid("k"), no, customer: myCust(), ...d, status: "New", created: now(), updates: [{ at: now(), by: me().id, text: "Ticket raised from customer portal." }] }); commit("Raised ticket " + no, refName(d.site), `${no} created · response target ${SLA[d.sev][0]} h`); location.hash = "#/c-tickets"; }, { submit: "Submit ticket" });
+], d => { const no = nextNo("tickets", "TKT-"); S.tickets.unshift({ id: uid("k"), no, customer: myCust(), ...d, status: "New", created: now(), updates: [{ at: now(), by: me().id, text: "Ticket raised from customer portal." }] }); commit("Raised ticket " + no, refName(d.site), `${no} created · response target ${slaOf(d.site, d.sev)[0]} h`); location.hash = "#/c-tickets"; }, { submit: "Submit ticket" });
 A.confirm = id => { const t = by("tickets", id); form("Confirm & give feedback", [{ k: "r", l: "Rating", t: "select", o: [[5, "★★★★★ Excellent"], [4, "★★★★ Good"], [3, "★★★ Okay"], [2, "★★ Poor"], [1, "★ Bad"]] }, { k: "f", l: "Comments", t: "textarea" }], d => { Object.assign(t, { status: "Closed", closed: now(), rating: +d.r, feedback: d.f }); tlog(t, "Customer confirmed resolution."); commit("Confirmed and rated " + t.no, refName(t.site), "Thank you, ticket closed"); }); };
 A.reopen = id => { const t = by("tickets", id); form("Reopen ticket", [{ k: "w", l: "What is still wrong?", t: "textarea", req: 1 }], d => { t.status = "Reopened"; tlog(t, "Reopened by customer: " + d.w); commit("Reopened " + t.no, refName(t.site)); }); };
+
+/* Tevoren's own contact card, shown to customers so a complaint never has to wait for a phone number */
+const deskCard = () => `<section class="card cu-desk"><h3>Tevoren service desk</h3><p class="muted">${esc(COMPANY.name)}</p><dl><div><dt>Phone</dt><dd><a href="tel:${COMPANY.phone.replace(/\s/g, "")}">${esc(COMPANY.phone)}</a></dd></div><div><dt>Email</dt><dd><a href="mailto:${COMPANY.email}">${esc(COMPANY.email)}</a></dd></div><div><dt>Desk hours</dt><dd>${COMPANY.hours}</dd></div></dl><small class="muted">${esc(COMPANY.office)}</small></section>`;

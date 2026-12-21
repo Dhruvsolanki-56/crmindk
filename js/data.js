@@ -7,7 +7,14 @@ const at = (n, hm) => `${day(n)}T${hm}`;
 const STAGES = ["New", "Contacted", "Qualified", "Technical", "Quotation", "Negotiation", "Won", "Lost"];
 const PSTAGES = ["Design & drawings", "Material / BOM", "Procurement", "Fabrication & supply", "Installation", "Testing", "Commissioning", "Handover"];
 const SHIFTS = { A: ["06:00", "14:00"], B: ["14:00", "22:00"], C: ["22:00", "06:00"] };
+/* Tevoren's own service lines, from tevoren.com */
+const LINES = ["Sewage treatment (STP)", "Effluent treatment (ETP)", "Zero liquid discharge (ZLD)", "UF / RO plant", "Softener, sand and carbon filter", "Heavy metal / DAF / desalination", "Plant audit or treatability study", "O&M of existing plant"];
+const COMPANY = { name: "Tevoren Technologies LLP", tag: "Water and wastewater engineering", office: "Office 508, Central, behind 4D Square Mall (PVR Motera), Visat-Koba Road, Chandkheda, Ahmedabad", state: "Gujarat", phone: "+91 99249 37772", email: "service@tevoren.com", web: "tevoren.com", hours: "9:30 AM to 6:00 PM", gstin: "24AAAAT0000A1Z5", bank: "Sample Bank, Motera branch · A/c 0000 0000 0000 · IFSC SAMP0000000", terms: "Payment within the due date shown. Subject to Ahmedabad jurisdiction." }; // GSTIN and bank are placeholders until Tevoren confirms them
+const STATES = ["Gujarat", "Maharashtra", "Rajasthan", "Madhya Pradesh", "Karnataka", "Tamil Nadu", "Delhi", "Other state"];
 const SLA = { Critical: [2, 24], High: [4, 48], Medium: [8, 72], Low: [24, 120] }; // hours: response, resolution (example only)
+/* response and fix targets follow the plan on each service contract. All figures are examples for Tevoren to replace. */
+const SLA_TIERS = { Gold: { Critical: [1, 12], High: [2, 24], Medium: [4, 48], Low: [12, 96] }, Silver: SLA, Basic: { Critical: [4, 48], High: [8, 72], Medium: [24, 96], Low: [48, 168] } };
+const ESCALATION = [["Service manager", "as soon as a target is missed"], ["Owner", "when a target is missed by half again"]];
 
 function seed() {
   const users = [
@@ -29,23 +36,23 @@ function seed() {
     { id: "u16", name: "Nilesh Gandhi", role: "contact", title: "Plant head · Vedant Pharma Chem" },
   ];
   const customers = [
-    { id: "c1", name: "Aster Textile Mills", contact: "Hetal Trivedi", phone: "98250 11001", city: "Narol, Ahmedabad" },
-    { id: "c2", name: "Vedant Pharma Chem", contact: "Nilesh Gandhi", phone: "98250 22002", city: "Vatva GIDC" },
-    { id: "c3", name: "Nilkanth Foods", contact: "Bhavna Amin", phone: "98250 33003", city: "Sanand" },
+    { id: "c1", name: "Aster Textile Mills", contact: "Hetal Trivedi", phone: "98250 11001", city: "Narol, Ahmedabad", state: "Gujarat", gst: "24AACCA1234F1Z5" },
+    { id: "c2", name: "Vedant Pharma Chem", contact: "Nilesh Gandhi", phone: "98250 22002", city: "Vatva GIDC", state: "Gujarat", gst: "24AABCV5678K1Z2" },
+    { id: "c3", name: "Nilkanth Foods", contact: "Bhavna Amin", phone: "98250 33003", city: "Sanand", state: "Gujarat", gst: "24AAECN9012P1Z8" },
   ];
   const q = (v, status, margin, items) => ({ v, status, margin, items, date: day(-12) });
   const lead = (id, name, contact, source, requirement, location, value, stage, follow, extra = {}) =>
     ({ id, name, contact, source, requirement, location, value, stage, followUp: day(follow), owner: "u2", created: day(-30 + +id.slice(1)), activities: [{ at: at(-6, "11:20"), by: "u2", text: "First discussion recorded." }], quotes: [], survey: "", ...extra });
   const leads = [
-    lead("l1", "Shreeji Dye Works", "Mitesh Kapadia", "Referral", "150 KLD ETP with ZLD", "Pirana, Ahmedabad", 8600000, "Negotiation", 0, { survey: "Inlet COD high; batch dyeing. Space available 18 x 12 m.", quotes: [q(1, "approved", 22, [{ d: "ETP civil + mechanical package", q: 1, c: 4200000 }, { d: "UF + RO skid", q: 1, c: 2100000 }, { d: "Installation & commissioning", q: 1, c: 600000 }])] }),
-    lead("l2", "Suryam Electroplaters", "Ketan Shah", "Exhibition", "Heavy metal removal plant", "Odhav", 2400000, "Quotation", 2, { quotes: [q(1, "approval", 18, [{ d: "Soda-lime softening system", q: 1, c: 1650000 }, { d: "Dosing & instrumentation", q: 1, c: 380000 }])] }),
-    lead("l3", "Gopinath Dairy", "Vishal Chaudhary", "Website", "60 KLD STP + recycle", "Mehsana", 3100000, "Technical", 4),
-    lead("l4", "Orchid Paper Mills", "Sameer Vyas", "Field visit", "DAF for TSS removal", "Kalol", 1900000, "Qualified", -3),
-    lead("l5", "Zenith Ceramics", "Harsh Modi", "Direct enquiry", "RO plant 10 m³/h", "Morbi", 1450000, "Contacted", 1),
-    lead("l6", "Maruti Auto Parts", "Rakesh Jain", "Website", "DM plant for boiler feed", "Changodar", 920000, "New", 3),
-    lead("l7", "Sagar Speciality Chem", "Anil Dave", "Referral", "MEE pre-treatment", "Ankleshwar", 5200000, "Lost", -10, { lostReason: "Budget deferred to next financial year" }),
-    lead("l9", "Vedant Pharma Chem", "Nilesh Gandhi", "Referral", "200 KLD ETP + RO", "Vatva GIDC", 12400000, "Won", -20, { customer: "c2", converted: "p1" }),
-    lead("l8", "Nilkanth Foods", "Bhavna Amin", "Referral", "UF polishing add-on", "Sanand", 1180000, "Qualified", 6, { customer: "c3" }),
+    lead("l1", "Shreeji Dye Works", "Mitesh Kapadia", "Referral", "150 KLD ETP with ZLD", "Pirana, Ahmedabad", 8600000, "Negotiation", 0, { line: "Zero liquid discharge (ZLD)", survey: "Inlet COD high; batch dyeing. Space available 18 x 12 m.", quotes: [q(1, "approved", 22, [{ d: "ETP civil + mechanical package", q: 1, c: 4200000 }, { d: "UF + RO skid", q: 1, c: 2100000 }, { d: "Installation & commissioning", q: 1, c: 600000 }])] }),
+    lead("l2", "Suryam Electroplaters", "Ketan Shah", "Exhibition", "Heavy metal removal plant", "Odhav", 2400000, "Quotation", 2, { line: "Heavy metal / DAF / desalination", quotes: [q(1, "approval", 18, [{ d: "Soda-lime softening system", q: 1, c: 1650000 }, { d: "Dosing & instrumentation", q: 1, c: 380000 }])] }),
+    lead("l3", "Gopinath Dairy", "Vishal Chaudhary", "Website", "60 KLD STP + recycle", "Mehsana", 3100000, "Technical", 4, { line: "Sewage treatment (STP)" }),
+    lead("l4", "Orchid Paper Mills", "Sameer Vyas", "Field visit", "DAF for TSS removal", "Kalol", 1900000, "Qualified", -3, { line: "Heavy metal / DAF / desalination" }),
+    lead("l5", "Zenith Ceramics", "Harsh Modi", "Direct enquiry", "RO plant 10 m³/h", "Morbi", 1450000, "Contacted", 1, { line: "UF / RO plant" }),
+    lead("l6", "Maruti Auto Parts", "Rakesh Jain", "Website", "DM plant for boiler feed", "Changodar", 920000, "New", 3, { line: "Softener, sand and carbon filter" }),
+    lead("l7", "Sagar Speciality Chem", "Anil Dave", "Referral", "MEE pre-treatment", "Ankleshwar", 5200000, "Lost", -10, { line: "Effluent treatment (ETP)", lostReason: "Budget deferred to next financial year" }),
+    lead("l9", "Vedant Pharma Chem", "Nilesh Gandhi", "Referral", "200 KLD ETP + RO", "Vatva GIDC", 12400000, "Won", -20, { line: "Effluent treatment (ETP)", customer: "c2", converted: "p1" }),
+    lead("l8", "Nilkanth Foods", "Bhavna Amin", "Referral", "UF polishing add-on", "Sanand", 1180000, "Qualified", 6, { line: "O&M of existing plant", customer: "c3" }),
   ];
   const stageList = (done, start) => PSTAGES.map((n, i) => ({ name: n, status: i < done ? "Done" : i === done ? "Active" : "Pending", due: day(start + i * 12), ...(i < done && { done: day(start + i * 12 + [0, 2, -1, 3, 1, 0, 2, 0][i]) }) }));
   const projects = [
@@ -56,8 +63,8 @@ function seed() {
   ];
   const R = (key, label, unit, min, max) => ({ key, label, unit, min, max });
   const sites = [
-    { id: "s1", name: "Aster Narol ETP", customer: "c1", type: "Tevoren-installed", project: "p0", address: "Narol industrial estate, Ahmedabad", equipment: ["Equalisation tank", "Feed pumps P-101A/B", "DAF unit", "UF skid", "RO skid", "Filter press"], scope: "Full O&M, 3 shifts", contact: { name: "Hetal Trivedi", phone: "98250 11001" }, contract: { start: day(-90), end: day(275), value: 1440000, visits: "Daily, 3 shifts" }, readings: [R("ph", "pH at outlet", "pH", 6.5, 8.5), R("tds", "RO permeate TDS", "mg/L", 0, 500), R("flow", "Inlet flow", "m³/h", 3, 8), R("dp", "UF differential pressure", "bar", 0, 1.2), R("chem", "Coagulant used", "kg", 0, 25)], roster: { A: ["u8", "u7"], B: ["u10", "u7"], C: ["u11", "u7"] }, grad: 0 },
-    { id: "s2", name: "Kaveri Chem RO", customer: "c2", type: "Third-party", address: "Plot 212, Vatva GIDC", equipment: ["MGF + ACF", "Softener", "RO 8 m³/h", "Dosing pumps"], scope: "O&M of existing third-party RO plant", contact: { name: "Nilesh Gandhi", phone: "98250 22002" }, contract: { start: day(-200), end: day(24), value: 720000, visits: "Daily, 3 shifts" }, readings: [R("ph", "Feed pH", "pH", 6.5, 8.5), R("tds", "Permeate TDS", "mg/L", 0, 250), R("press", "RO feed pressure", "bar", 9, 14)], roster: { A: ["u13", "u7"], B: ["u14", "u7"], C: ["u15", "u7"] }, grad: 1 },
+    { id: "s1", name: "Aster Narol ETP", customer: "c1", type: "Tevoren-installed", project: "p0", address: "Narol industrial estate, Ahmedabad", equipment: ["Equalisation tank", "Feed pumps P-101A/B", "DAF unit", "UF skid", "RO skid", "Filter press"], scope: "Full O&M, 3 shifts", contact: { name: "Hetal Trivedi", phone: "98250 11001" }, contract: { start: day(-90), end: day(275), value: 1440000, visits: "Daily, 3 shifts", type: "Comprehensive AMC", tier: "Gold", renewal: "Open", billing: { cycle: "Monthly", amount: 120000, rate: 18, next: day(12), auto: true } }, readings: [R("ph", "pH at outlet", "pH", 6.5, 8.5), R("tds", "RO permeate TDS", "mg/L", 0, 500), R("flow", "Inlet flow", "m³/h", 3, 8), R("dp", "UF differential pressure", "bar", 0, 1.2), R("chem", "Coagulant used", "kg", 0, 25)], roster: { A: ["u8", "u7"], B: ["u10", "u7"], C: ["u11", "u7"] }, grad: 0 },
+    { id: "s2", name: "Kaveri Chem RO", customer: "c2", type: "Third-party", address: "Plot 212, Vatva GIDC", equipment: ["MGF + ACF", "Softener", "RO 8 m³/h", "Dosing pumps"], scope: "O&M of existing third-party RO plant", contact: { name: "Nilesh Gandhi", phone: "98250 22002" }, contract: { start: day(-200), end: day(24), value: 720000, visits: "Daily, 3 shifts", type: "Labour-only AMC", tier: "Silver", renewal: "Open", billing: { cycle: "Monthly", amount: 60000, rate: 18, next: day(-4), auto: true } }, readings: [R("ph", "Feed pH", "pH", 6.5, 8.5), R("tds", "Permeate TDS", "mg/L", 0, 250), R("press", "RO feed pressure", "bar", 9, 14)], roster: { A: ["u13", "u7"], B: ["u14", "u7"], C: ["u15", "u7"] }, grad: 1 },
   ];
   const item = (id, code, name, unit, cat, supplier, rate, reorder, stock) => ({ id, code, name, unit, cat, supplier, rate, reorder, stock });
   const items = [
@@ -85,11 +92,12 @@ function seed() {
     { forId: "p9", type: "Material", amt: 3850000, note: "Resin vessels and piping", at: day(-95) }, { forId: "p9", type: "Manpower", amt: 780000, note: "Erection crew", at: day(-70) }, { forId: "p9", type: "Other", amt: 90000, note: "Transport and insurance", at: day(-72) },
     { forId: "s1", type: "Manpower", amt: 246000, note: "Operator wages, three shifts", at: day(-5) }, { forId: "s1", type: "Material", amt: 41000, note: "Chemicals and spares", at: day(-4) }, { forId: "s2", type: "Manpower", amt: 252000, note: "Operator wages, three shifts", at: day(-5) }, { forId: "s2", type: "Material", amt: 38000, note: "Chemicals and filters", at: day(-3) },
   ];
-  const inv = (id, no, customer, forId, desc, amount, issued, due, paid) => ({ id, no, customer, forId, desc, amount, issued: day(issued), due: day(due), paid });
+  const T = a => Math.round(a * 1.18); // taxable value plus 18% GST
+  const inv = (id, no, customer, forId, desc, amount, issued, due, paid) => ({ id, no, customer, forId, desc, amount, rate: 18, issued: day(issued), due: day(due), paid });
   const invoices = [
-    inv("v1", "INV-3107", "c2", "p1", "Advance 30%", 3720000, -68, -53, 3720000),
+    inv("v1", "INV-3107", "c2", "p1", "Advance 30%", 3720000, -68, -53, T(3720000)),
     inv("v2", "INV-3142", "c2", "p1", "Material supply 40%", 4960000, -24, -9, 2500000),
-    inv("v3", "INV-3150", "c3", "p2", "Advance 30%", 1440000, -26, -11, 1440000),
+    inv("v3", "INV-3150", "c3", "p2", "Advance 30%", 1440000, -26, -11, T(1440000)),
     inv("v4", "INV-3161", "c1", "s1", "O&M monthly service", 120000, -18, -3, 0),
     inv("v5", "INV-3162", "c2", "s2", "O&M monthly service", 60000, -34, 10, 0),
   ];
@@ -97,7 +105,7 @@ function seed() {
   [["INV-3060", "c1", "p0", "Material supply 60%", 5760000, -150, 200000], ["INV-3068", "c3", "p9", "Advance 30%", 1860000, -122, 0], ["INV-3074", "c1", "p0", "Handover 10%", 960000, -90, 200000],
     ["INV-3081", "c1", "s1", "O&M monthly service", 120000, -78, 0], ["INV-3112", "c3", "p9", "Material supply 60%", 3720000, -60, 500000], ["INV-3118", "c2", "s2", "O&M monthly service", 60000, -96, 0],
     ["INV-3126", "c1", "s1", "O&M monthly service", 120000, -48, 0], ["INV-3130", "c3", "p9", "Handover 10%", 620000, -47, 0], ["INV-3137", "c2", "s2", "O&M monthly service", 60000, -65, 0]]
-    .forEach(([no, c, src, desc, amount, issued, left], i) => invoices.push(inv("h" + i, no, c, src, desc, amount, issued, issued + 15, amount - left)));
+    .forEach(([no, c, src, desc, amount, issued, left], i) => invoices.push(inv("h" + i, no, c, src, desc, amount, issued, issued + 15, T(amount) - left)));
   const task = (id, title, src, who, pri, s, d, status, extra = {}) => ({ id, title, src, who, pri, start: day(s), due: day(d), status, approver: "u1", comments: [], ...extra });
   const tasks = [
     task("t1", "Erect RO skid and interconnect piping", "p1", "u12", "High", -9, 3, "In progress", { team: "Installation team", subs: [{ t: "Place the skid on its foundation", done: true }, { t: "Connect feed and permeate pipes", done: true }, { t: "Pressure test" }] }),
@@ -105,7 +113,7 @@ function seed() {
     task("t3", "Customer approval of STP layout", "p2", "u3", "High", -14, -4, "Blocked", { reason: "Waiting for customer civil drawing" }),
     task("t4", "Raise BOM for MBR modules", "p2", "u4", "Medium", -6, -1, "In progress"),
     task("t5", "Hydro-test equalisation tank", "p1", "u12", "Medium", -5, 1, "In review"),
-    task("t6", "Quarterly pump maintenance P-101", "s1", "u8", "Medium", -2, 0, "To do", { kind: "Preventive maintenance" }),
+    task("t6", "Quarterly pump maintenance, Feed pumps P-101A/B", "s1", "u8", "Medium", -2, 0, "To do", { kind: "Preventive maintenance", pm: "pm1" }),
     task("t7", "Calibrate online pH meter", "s2", "u13", "Low", -8, -2, "To do", { kind: "Scheduled check" }),
     task("t8", "Follow up final GA drawing", "p1", "u3", "Low", -20, -12, "Done"),
   ];
@@ -119,7 +127,7 @@ function seed() {
     const outT = e.shift === "B" ? "22:04" : e.shift === "C" ? "06:03" : e.shift === "A" ? "14:07" : "18:3" + (k % 9);
     attendance.push({ id: `a${k}_${n + 6}`, emp: e.id, date: day(n), in: absent ? "" : inT, out: absent || n === 0 ? "" : outT, status: absent ? "Absent" : "Present", ot: (k + n) % 5 === 0 && !absent ? 2 : 0, approved: n < -1 });
   } });
-  attendance.find(a => a.id === "a6_5").correction = "Forgot check-out; left 14:10";
+  attendance.find(a => a.id === "a6_5").correction = "Forgot check-out; left 2:10 PM";
 
   const logs = [];
   const log = (site, n, shift, by, status, values, extra = {}) => logs.push({ id: "g" + logs.length, site, date: day(n), shift, by, sched: SHIFTS[shift][0], at: status === "Missed" ? "" : at(n, shift === "A" ? "06:18" : shift === "B" ? "14:12" : "22:15"), status, values, notes: "", ...extra });
@@ -140,6 +148,16 @@ function seed() {
     if (n === -9) log("s2", n, "B", "u14", "Verified", { ph: 6.2, tds: 262, press: 12.6 }, { notes: "Softener regenerated late.", review: "Regeneration timer reset." });
     else log("s2", n, "B", "u14", lateS2 ? "Late" : "Verified", { ph: f(7.1 + w(n, 4, .2)), tds: Math.round(195 + w(n, 5, 14)), press: f(11.7 + w(n, 6, .4)) }, lateS2 ? { at: at(n, "17:40") } : {});
   }
+  const pmx = (id, site, equip, title, every, last, who, checks) => ({ id, site, equip, title, every, last: day(last), next: day(last + every), who, checks, hist: [] });
+  const pm = [
+    pmx("pm1", "s1", "Feed pumps P-101A/B", "Quarterly pump maintenance", 90, -90, "u8", ["Check mechanical seal and coupling", "Grease the bearings", "Listen for noise, check vibration", "Note the motor current"]),
+    pmx("pm2", "s1", "DAF unit", "Monthly scraper and bearing check", 30, -27, "u8", ["Check scraper chain and bearings", "Clean the saturator nozzle", "Check the air supply"]),
+    pmx("pm3", "s1", "UF skid", "UF chemical cleaning", 60, -50, "u12", ["Isolate the skid", "Run the cleaning cycle", "Record pressure before and after"]),
+    pmx("pm4", "s1", "RO skid", "RO membrane inspection and flush", 90, -30, "u12", ["Record feed and permeate readings", "Flush the membranes", "Inspect the pressure vessels"]),
+    pmx("pm5", "s2", "Dosing pumps", "Dosing pump calibration", 30, -40, "u13", ["Check the stroke setting", "Measure the actual dose", "Replace worn tubing"]),
+    pmx("pm6", "s2", "Softener", "Softener resin and brine check", 30, -20, "u14", ["Check the brine tank level", "Test the outlet hardness", "Check the regeneration timer"]),
+    pmx("pm7", "s2", "RO 8 m³/h", "RO pressure gauge calibration", 180, -100, "u12", ["Compare with a test gauge", "Replace the gauge if it drifts"]),
+  ];
   const hand = [{ id: "h1", site: "s1", date: day(-1), shift: "C", by: "u11", notes: "UF differential pressure high. Backwash done once. Please check in morning shift.", open: "Cloudy permeate, seal leak on P-101A" }];
   const tickets = [
     { id: "k1", no: "TKT-1042", customer: "c1", site: "s1", cat: "Poor plant performance", sev: "High", desc: "Treated water looks cloudy since last night and our process team rejected it.", photo: "sample:water", status: "New", created: at(0, "07:45"), updates: [{ at: at(0, "07:45"), by: "u9", text: "Ticket raised from customer portal." }] },
@@ -158,7 +176,7 @@ function seed() {
     { at: at(-16, "16:20"), by: "u3", what: "Completed stage Fabrication & supply", ref: "TV-P-101" },
     { at: at(-8, "12:05"), by: "u3", what: "Completed stage Material / BOM", ref: "TV-P-102" },
   ];
-  return { ver: 7, role: null, lang: "en", users, customers, leads, projects, sites, items, vendors, requests, pos, costs, invoices, tasks, employees, attendance, logs, hand, tickets, audit, moves: [
+  return { ver: 9, role: null, users, pm, customers, leads, projects, sites, items, vendors, requests, pos, costs, invoices, tasks, employees, attendance, logs, hand, tickets, audit, moves: [
     { at: at(-2, "10:15"), item: "i2", qty: 60, from: "Store", to: "s1", ref: "Weekly issue", by: "u4" },
     { at: at(-4, "16:30"), item: "i4", qty: 12, from: "Store", to: "s2", ref: "Filter change", by: "u4" },
     { at: at(-6, "11:00"), item: "i6", qty: 30, from: "Store", to: "s2", ref: "Weekly issue", by: "u4" },

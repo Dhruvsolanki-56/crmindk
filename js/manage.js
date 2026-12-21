@@ -90,27 +90,16 @@ A.delVendor = n => {
   ask(`Delete ${n}?`, "<p>Paid orders from this vendor stay in the list.</p>", "Delete vendor", () => { S.vendors.splice(S.vendors.indexOf(n), 1); commit("Deleted vendor " + n, n); });
 };
 
-/* ---------- one invoice, opened ---------- */
-A.inv = id => drawer(() => {
-  const x = by("invoices", id); if (!x) return ""; const left = owedOn(x), known = total(x.rcpts || [], r => r.a), src = by("projects", x.forId) ? "projects/" : "sites/";
-  return drHead(esc(cname(x.customer)), x.no, badge(paid(x))) + `<div class="dr-body"><div class="quote"><table><tbody><tr><td>${esc(x.desc)}</td><td>${inr(x.amount)}</td></tr><tr><td>Received</td><td>− ${inr(x.paid)}</td></tr><tr class="total"><td>Left to receive</td><td>${inr(left)}</td></tr></tbody></table></div>
-  <dl class="props flat"><div><dt>For</dt><dd>${sees(src.slice(0, -1)) ? `<a class="link" href="#/${src}${x.forId}">${esc(refName(x.forId))}</a>` : esc(refName(x.forId))}</dd></div><div><dt>Sent on</dt><dd>${fdate(x.issued)}</dd></div><div><dt>Pay by</dt><dd>${left > 0 ? due(x.due) : fdate(x.due)}</dd></div></dl>
-  <h4>Receipts</h4>${x.paid ? `${x.paid > known ? `<div class="ln"><span>Received earlier</span><b>${inr(x.paid - known)}</b></div>` : ""}${(x.rcpts || []).map((r, i) => `<div class="ln"><span>${fdate(r.at)}, ${esc(r.m)}</span><b>${inr(r.a)}</b>${can("finance") ? xBtn("delRcpt", id + ":" + i, "Remove this receipt") : ""}</div>`).join("")}` : `<p class="muted">No money received yet.</p>`}
-  <br><div class="row wrap">${left > 0 ? btn("Record receipt", "receipt", id, "primary") : ""}${btn("Edit", "editInv", id)}${btn("Print", "print")}${delBtn("invoices", id)}</div></div>`;
-});
+/* ---------- one invoice, opened: see contracts.js ---------- */
 A.openInv = id => { A.go("finance"); setTimeout(() => A.inv(id), 60); };
 A.openItem = id => { UIS.inv = "stock"; UIS.it = id; A.go("inventory"); render(true); };
 A.delRcpt = v => { const [id, i] = v.split(":"), x = by("invoices", id), [r] = x.rcpts.splice(+i, 1); x.paid -= r.a; commit(`Removed receipt of ${inr(r.a)}`, x.no, "Receipt removed, the balance is open again"); };
-A.editInv = id => { const x = by("invoices", id); form("Edit " + x.no, [{ k: "desc", l: "Description", v: x.desc, req: 1, full: 1 }, { k: "amount", l: "Amount (₹)", t: "number", v: x.amount, req: 1, pos: 1 }, { k: "due", l: "Pay by", t: "date", v: x.due, req: 1 }], d => {
-  if (+d.amount < x.paid) { toast(`${inr(x.paid)} is already received, so it can't be less`, "bad"); return false; }
-  if (d.due < x.issued) { toast("The due date is before the invoice date", "bad"); return false; }
-  Object.assign(x, d, { amount: +d.amount }); commit("Edited " + x.no, x.no); }); };
 /* every cost, so a wrong one can be found and removed */
 const expenseList = () => { const all = S.costs.slice().sort((a, b) => (b.at || "").localeCompare(a.at || "")), show = UIS.exAll ? all : all.slice(0, 8);
   return card("Every expense", `<div class="lv ex">${show.map(c => `<article><span><b>${esc(c.note || "Total before this month")}</b><small>${esc(refName(c.forId))}, ${esc(c.type.toLowerCase())}${c.at ? `, ${fdate(c.at)}` : ""}${c.auto ? `, from stores ${esc(c.auto === "Stores" ? "" : c.auto)}` : ""}</small></span><strong>${inr(c.amt)}</strong>${DEL.costs.can(c) ? xBtn("del", "costs:" + c.id, "Delete this expense") : "<i class='x-b'></i>"}</article>`).join("") || empty("No expenses yet")}</div>${all.length > show.length ? `<button class="q-more" data-act="tab" data-id="exAll:1">Show ${all.length - show.length} more</button>` : ""}`); };
 
 /* ---------- forms that were missing ---------- */
-A.newCust = () => form("New customer", [{ k: "name", l: "Company", req: 1 }, { k: "contact", l: "Contact person", req: 1 }, { k: "phone", l: "Phone", t: "tel" }, { k: "email", l: "Email", t: "email" }, { k: "city", l: "Location" }, { k: "gst", l: "GST number" }], d => {
+A.newCust = () => form("New customer", [{ k: "name", l: "Company", req: 1 }, { k: "contact", l: "Contact person", req: 1 }, { k: "phone", l: "Phone", t: "tel" }, { k: "email", l: "Email", t: "email" }, { k: "city", l: "Location" }, { k: "gst", l: "GSTIN" }, { k: "state", l: "State", t: "select", o: STATES }], d => {
   if (S.customers.some(c => c.name.toLowerCase() === d.name.toLowerCase())) { toast(d.name + " is already a customer", "bad"); return false; }
   const id = uid("c"); S.customers.push({ id, ...d }); commit("Added customer", d.name); A.go("customers/" + id); });
 A.newProject = () => form("New project", [{ k: "name", l: "Project name", req: 1, full: 1, ph: "e.g. 100 KLD STP" }, { k: "customer", l: "Customer", t: "select", o: S.customers.map(c => [c.id, c.name]) }, { k: "code", l: "Project code", v: nextNo("projects", "TV-P-"), req: 1 }, { k: "value", l: "Contract value (₹)", t: "number", req: 1, pos: 1 }, { k: "pm", l: "Project manager", t: "select", o: people(), v: "u3" }, { k: "start", l: "Start", t: "date", v: today(), req: 1 }, { k: "end", l: "Expected finish", t: "date", v: day(96), req: 1 }, { k: "site", l: "Site", full: 1 }], d => {
