@@ -77,6 +77,9 @@ const c0 = P["c-tickets"], d0 = P["c-docs"];
 P["c-tickets"] = () => c0() + card("Service visits", visitRows(cSites().flatMap(s => visitsOf(s.id)), true));
 
 /* ---------- reports the brief asks for ---------- */
+/* how far a project stage ran from its planned date */
+const slip = s => s.done ? Math.round((new Date(s.done) - new Date(s.due)) / 864e5) : s.status !== "Done" && diff(s.due) < 0 ? -diff(s.due) : 0;
+const slipText = s => { const n = slip(s); return n > 0 ? `<span class="late">${plural(n, "day")} late</span>` : n < 0 ? `<span class="ok-t">${plural(-n, "day")} early</span>` : s.status === "Done" ? "On time" : "–"; };
 /* plain rules over the saved records, labelled as a sample: there is no AI behind it */
 const ASK = {
   owes: ["Who owes us the most?", () => { const w = S.customers.map(c => [c, total(S.invoices.filter(v => v.customer === c.id), v => v.amount - v.paid)]).sort((a, b) => b[1] - a[1])[0]; return w?.[1] ? `${esc(w[0].name)} owes ${short(w[1])}.` : "Nobody owes anything."; }],
