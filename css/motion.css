@@ -1,0 +1,25 @@
+/* Styles that go with js/motion.js, and how things answer the pointer. Loaded last. */
+.sliding{position:relative}.sliding>.on{background:none!important;box-shadow:none!important}.sliding>*{position:relative;z-index:1}.sliding>.thumb{position:absolute;z-index:0;pointer-events:none;padding:0}
+.nav-item{position:relative;z-index:0}.nav-item.active{background:none}.nav-item.active::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#eaeae5}
+.cp-top nav a{position:relative;z-index:0}.cp-top nav a.on{background:none}.cp-top nav a.on::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#fff}
+.leaving{pointer-events:none}
+/* bars are drawn by motion.js, so the older growing effect is not run twice */
+.bar i,.hbars i,.g-row i,.tl i,.tb i,.pb-r u{animation:none}
+/* pointing at one bar, dot or block quiets the others */
+.ax-dr>*,.ax-tree button,.ax-pt,.ax-dot,.ax-stack i,.ax-db>a,.hbars>div,.pb-r button{transition:opacity .18s,background .15s}
+@media (hover:hover){
+  .ax-dr:has(>button:hover)>:not(:hover),.ax-db:has(>a:hover)>a:not(:hover),.pb-r:has(button:hover) button:not(:hover):not(.on),.hbars:has(>div:hover)>div:not(:hover){opacity:.45}
+  .ax-tree:has(button:hover) button:not(:hover),.ax-stack:has(i:hover) i:not(:hover){opacity:.6}
+  .ax-fix:has(.ax-dot:hover) .ax-dot:not(:hover){opacity:.35}
+  a.stat{transition:transform .22s cubic-bezier(.2,.75,.2,1),box-shadow .22s,background .15s}
+  a.stat:hover{transform:translateY(-3px);box-shadow:0 10px 24px -14px rgba(27,40,34,.35)}
+  [data-drag]{transition:box-shadow .2s}[data-drag]:hover{box-shadow:0 8px 20px -12px rgba(27,40,34,.4)}
+}
+/* a place that can take the card being dragged */
+[data-drag].dragging{opacity:.45}[data-drop]{transition:background .18s,box-shadow .18s}[data-drop].over{box-shadow:inset 0 0 0 2px #95c1b0}
+/* the line shows how long Undo stays available */
+.toast{position:relative;overflow:hidden}.toast:has(button:not([hidden]))::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#8fd1b8;transform-origin:left;animation:undo-time 6s linear forwards}@keyframes undo-time{to{transform:scaleX(0)}}
+.toast .ic{animation:tick .45s cubic-bezier(.3,1.6,.5,1) .12s backwards}@keyframes tick{from{transform:scale(0) rotate(-40deg)}}
+/* complaints still open past their target keep a slow pulse */
+.ax-dot.bad.open::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px #cf5148;animation:ring 2.4s ease-out infinite}@keyframes ring{from{opacity:.7}70%,to{transform:scale(2.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){a.stat:hover{transform:none}}

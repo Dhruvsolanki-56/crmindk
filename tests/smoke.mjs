@@ -20,15 +20,20 @@ const base = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
 const problems = new Set();
 let screens = 0;
-for (const [size, viewport] of [["desktop", { width: 1440, height: 900 }], ["phone", { width: 375, height: 812 }]]) {
-  const page = await browser.newPage({ viewport });
+/* "wide font" stands in for phones whose own font is broader than ours */
+const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 375, height: 812 }, "phone with a wide font": { width: 375, height: 812 } };
+async function open(viewport) {
+  const page = await browser.newPage({ viewport }); // each page is a separate visitor with its own saved data
+  await page.route(url => !url.href.startsWith(base), r => r.abort()); // fonts and icons come from outside
+  return page;
+}
+/* S, ROLES, A and P are the demo's own globals */
+async function visit(size, roles) {
+  const page = await open(sizes[size]);
   let where = "start";
   page.on("pageerror", e => problems.add(`${size}, ${where}: ${e.message}`));
-  await page.route(url => !url.href.startsWith(base), r => r.abort()); // fonts and icons come from outside
   await page.goto(base);
-  /* S, ROLES, A and P are the demo's own globals */
-  const roles = await page.evaluate("Object.entries(ROLES).map(([k, r]) => [k, r.nav])");
-  if (roles.length !== 9) problems.add(`expected 9 roles, found ${roles.length}`);
+  if (size.includes("wide")) await page.addStyleTag({ content: "*{font-family:Verdana,'DejaVu Sans',sans-serif!important}" });
   for (const [role, nav] of roles) {
     await page.evaluate(`A.role(${JSON.stringify(role)})`);
     const records = await page.evaluate("({ customers: S.customers[0].id, sales: S.leads[0].id, projects: S.projects[0].id, sites: S.sites[0].id, tickets: S.tickets[0].id })");
@@ -53,9 +58,19 @@ for (const [size, viewport] of [["desktop", { width: 1440, height: 900 }], ["pho
   }
   await page.close();
 }
+const start = await open(sizes.desktop);
+await start.goto(base);
+const roles = await start.evaluate("Object.entries(ROLES).map(([k, r]) => [k, r.nav])");
+await start.close();
+if (roles.length !== 9) problems.add(`expected 9 roles, found ${roles.length}`);
+/* every size with every role, four visitors at a time */
+const queue = Object.keys(sizes).flatMap(size => roles.map(r => [size, [r]]));
+const worker = async () => { for (let job; (job = queue.shift());) await visit(...job).catch(e => problems.add(`${job[0]}, ${job[1][0][0]}: ${e.message}`)); };
+await Promise.all([worker(), worker(), worker(), worker()]);
 await browser.close();
 server.close();
 missing.forEach(m => problems.add(`missing file: ${m}`));
 console.log(`${screens} screens opened`);
+if (process.env.GITHUB_ACTIONS) [...problems].slice(0, 9).forEach(p => console.log("::error::" + p.replace(/\s+/g, " "))); // shown on the run's own page
 if (problems.size) { console.error([...problems].map(p => "FAIL " + p).join("\n")); process.exit(1); }
 console.log("No problems found");
