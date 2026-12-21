@@ -85,11 +85,22 @@ function enhanceDate(inp) {
   b.onclick = () => openCal(b, inp.value, { min: inp.min, max: inp.max, clear: !inp.getAttribute("aria-required") && !inp.required }, v => { inp.value = v; fireChange(inp); }, lab);
   paint();
 }
+/* whatever is selected (tab, menu item, chip, list row) is scrolled into view inside its own scroller, once per render */
+const SELECTED = ".seg>.on, .nav-item.active, .dk-chips .on, .dk-r.on, .site-pick .on, .an-c .on, .roles .on, .tabbar .on, .pw .on";
+function revealIn(el) {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const cs = getComputedStyle(p), pr = p.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth + 1 && (r.left < pr.left + 6 || r.right > pr.right - 6)) p.scrollLeft += (r.left + r.width / 2) - (pr.left + pr.width / 2);
+    if (/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 1 && !p.matches(".view") && (r.top < pr.top + 6 || r.bottom > pr.bottom - 6)) p.scrollTop += (r.top + r.height / 2) - (pr.top + pr.height / 2);
+  }
+}
+const revealSelected = () => $$(SELECTED).forEach(el => { if (el.dataset.rv) return; el.dataset.rv = "1"; revealIn(el); });
 let scanning = false;
 const scanControls = () => {
   scanning = false;
   $$("select:not([data-dd])").forEach(enhanceSelect); $$("input[type=date]:not([data-dd])").forEach(enhanceDate);
   if (pop && !pop.anchor.isConnected) closePop();
+  revealSelected();
 };
 new MutationObserver(() => { if (!scanning) { scanning = true; queueMicrotask(scanControls); } }).observe(document.documentElement, { childList: true, subtree: true });
 
@@ -119,10 +130,13 @@ function fitOverlays() {
 /* ---------- a slim scrollbar drawn by the app, in place of the browser's ---------- */
 const SB = { v: null, h: null, el: null, timer: 0, drag: null };
 const sbMake = k => { const d = document.createElement("div"); d.className = "sb " + k; d.setAttribute("aria-hidden", "true"); document.body.append(d); return d; };
+/* tab and chip bars scroll by themselves to the chosen item, so they never get a bar */
+const SB_SKIP = ".seg, .dk-chips, .an-c, .site-pick, .chips-r, .mkey, .tabbar, .cp-top nav, .dd-menu.sheet";
 const sbScroller = (from, axis) => {
   for (let e = from; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+    if (e.matches?.(SB_SKIP)) continue;
     const cs = getComputedStyle(e), o = axis === "v" ? cs.overflowY : cs.overflowX;
-    if (/(auto|scroll)/.test(o) && (axis === "v" ? e.scrollHeight > e.clientHeight + 1 : e.scrollWidth > e.clientWidth + 1)) return e;
+    if (/(auto|scroll)/.test(o) && (axis === "v" ? e.scrollHeight > e.clientHeight + 6 : e.scrollWidth > e.clientWidth + 6)) return e;
   }
   const d = document.scrollingElement; return d && (axis === "v" ? d.scrollHeight > innerHeight + 1 : d.scrollWidth > innerWidth + 1) && !$("#app .window, #app .stage") ? d : null;
 };
@@ -136,8 +150,8 @@ function sbPaint() {
     const r = sbRect(e), vis = axis === "v" ? r.height : r.width, all = axis === "v" ? e.scrollHeight : e.scrollWidth, pos = axis === "v" ? e.scrollTop : e.scrollLeft, room = vis - 12;
     if (all <= vis + 1 || room < 30) { bar.classList.remove("on"); continue; }
     const len = Math.max(36, Math.round(room * vis / all)), at = Math.round(6 + (room - len) * (pos / (all - vis)));
-    if (axis === "v") Object.assign(bar.style, { height: len + "px", left: Math.min(innerWidth - 8, r.right - 8) + "px", top: Math.max(0, r.top) + at + "px", width: "" });
-    else Object.assign(bar.style, { width: len + "px", top: Math.min(innerHeight - 8, r.bottom - 8) + "px", left: Math.max(0, r.left) + at + "px", height: "" });
+    if (axis === "v") Object.assign(bar.style, { height: len + "px", left: Math.min(innerWidth - 7, r.right - 8) + "px", top: Math.max(0, r.top) + at + "px", width: "" });
+    else Object.assign(bar.style, { width: len + "px", top: Math.min(innerHeight - 7, r.bottom - 8) + "px", left: Math.max(0, r.left) + at + "px", height: "" });
     bar.classList.add("on"); bar.classList.toggle("dark", sbOnDark(e));
   }
   void v; void h;
@@ -147,8 +161,19 @@ function sbShow(from, keep) {
   SB.el = { v: sbScroller(from, "v"), h: sbScroller(from, "h") }; sbPaint();
   clearTimeout(SB.timer); if (!keep) SB.timer = setTimeout(() => { if (!SB.drag) [SB.v, SB.h].forEach(b => b.classList.remove("on")); }, 1100);
 }
-document.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !SB.drag && e.target.nodeType === 1 && !e.target.classList?.contains("sb")) { const t = e.target, a = sbScroller(t, "v"), b = sbScroller(t, "h"); if (a !== SB.el?.v || b !== SB.el?.h || !SB.v?.classList.contains("on")) { if (a || b) sbShow(t); } else { clearTimeout(SB.timer); SB.timer = setTimeout(() => [SB.v, SB.h].forEach(x => x.classList.remove("on")), 1100); } } }, { passive: true });
-addEventListener("scroll", e => { if (SB.drag) return; const t = e.target === document ? document.scrollingElement : e.target; if (t?.nodeType === 1) sbShow(t); }, { capture: true, passive: true });
+/* the bar appears only while scrolling, or when the mouse goes to the scroller's edge to reach it */
+document.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || SB.drag || e.target.nodeType !== 1 || e.target.classList?.contains("sb")) return;
+  const t = e.target, a = sbScroller(t, "v"), c = sbScroller(t, "h"); let hot = false;
+  if (a) { const r = sbRect(a); hot = e.clientX > r.right - 16 && e.clientX <= r.right; }
+  if (!hot && c) { const r = sbRect(c); hot = e.clientY > r.bottom - 16 && e.clientY <= r.bottom; }
+  if (hot) sbShow(t);
+}, { passive: true });
+/* only scrolling the person actually did shows the bar, not the page restoring its position or the app scrolling to a selection */
+let lastInput = 0; const touchInput = () => { lastInput = performance.now(); };
+["wheel", "touchmove"].forEach(t => addEventListener(t, touchInput, { capture: true, passive: true }));
+addEventListener("keydown", e => { if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) touchInput(); }, { capture: true, passive: true });
+addEventListener("scroll", e => { if (SB.drag || performance.now() - lastInput > 600) return; const t = e.target === document ? document.scrollingElement : e.target; if (t?.nodeType === 1) sbShow(t); }, { capture: true, passive: true });
 const sbDown = e => {
   const axis = e.currentTarget.classList.contains("v") ? "v" : "h", el = SB.el?.[axis]; if (!el) return; e.preventDefault(); e.stopPropagation();
   const r = sbRect(el), vis = axis === "v" ? r.height : r.width, all = axis === "v" ? el.scrollHeight : el.scrollWidth, bar = e.currentTarget, thumb = axis === "v" ? bar.offsetHeight : bar.offsetWidth, ratio = (all - vis) / Math.max(1, vis - 12 - thumb);

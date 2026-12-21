@@ -42,10 +42,10 @@ input[type=search]::-webkit-search-decoration,input[type=search]::-webkit-search
 
 /* the browser's scrollbars are never shown; a slim one drawn by the app (controls.js) appears while scrolling */
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
-.sb{position:fixed;z-index:150;border-radius:6px;background:rgba(27,28,26,.42);opacity:0;pointer-events:none;transition:opacity .22s,background .15s,width .12s,height .12s;touch-action:none}
-.sb.v{width:5px}.sb.h{height:5px}.sb.on{opacity:1;pointer-events:auto}
+.sb{position:fixed;z-index:150;border-radius:6px;background:rgba(27,28,26,.34);opacity:0;pointer-events:none;transition:opacity .22s,background .15s,width .12s,height .12s;touch-action:none}
+.sb.v{width:4px}.sb.h{height:4px}.sb.on{opacity:1;pointer-events:auto}
 .sb::after{content:"";position:absolute;inset:-6px}
-.sb.v:hover,.sb.v.drag{width:8px}.sb.h:hover,.sb.h.drag{height:8px}.sb:hover,.sb.drag{background:rgba(27,28,26,.62)}
+.sb.v:hover,.sb.v.drag{width:7px}.sb.h:hover,.sb.h.drag{height:7px}.sb:hover,.sb.drag{background:rgba(27,28,26,.62)}
 .sb.dark{background:rgba(255,255,255,.5)}
 @media print{.sb{display:none}}
 
@@ -88,3 +88,5 @@ body.is-site #toasts{left:calc(var(--ph-x) + var(--ph-w) / 2);max-width:calc(var
 
 /* tab bars never grow past the page; extra tabs scroll inside the bar */
 .view>.seg,.record .seg{max-width:100%}
+
+.seg{overflow-y:hidden}
